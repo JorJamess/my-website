@@ -14,7 +14,7 @@ export default function NotFound() {
         <p lang="th" className="text-[15px] text-muted-foreground">ไม่พบหน้านี้ ลิงก์อาจเก่าหรือพิมพ์ผิด</p>
       </div>
       <Button asChild className="h-11 rounded-full px-6">
-        <Link href="/">Back to the portfolio</Link>
+        <Link href="/app">Back to Today</Link>
       </Button>
     </main>
   );

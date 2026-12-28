@@ -13,7 +13,7 @@ const TOPIC: Record<string, string> = { internship: "Internship", freelance: "Fr
 const when = (iso: string) =>
   new Date(iso).toLocaleString("en-US", { timeZone: "Asia/Bangkok", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 
-/** ข้อความจากฟอร์มติดต่อบนหน้า Portfolio — ซ่อนเมื่อยังไม่เคยมีข้อความ */
+/** ข้อความเก่าจากฟอร์มติดต่อของ Portfolio (เลิกใช้แล้ว) — ซ่อนเมื่อยังไม่เคยมีข้อความ */
 export function MessagesCard() {
   const { data } = useData(() => api.messages().catch(() => null), []);
   const [open, setOpen] = useState<string | null>(null);

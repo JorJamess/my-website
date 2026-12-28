@@ -59,12 +59,12 @@ describe("mcpGateScope", () => {
 });
 
 describe("read-only scope", () => {
-  it("lists only read-only tools and hides message/visitor tools", async () => {
+  it("lists only read-only tools and hides message tools", async () => {
     const body = await rpc("read", "tools/list");
     const names: string[] = body.result.tools.map((t: { name: string }) => t.name);
     expect(names.length).toBeGreaterThan(10);
     expect(names).toContain("get_summary");
-    for (const n of ["create_todo", "update_todo", "delete_note", "check_in_habit", "mark_message_read", "list_messages", "get_portfolio_stats"]) {
+    for (const n of ["create_todo", "update_todo", "delete_note", "check_in_habit", "mark_message_read", "list_messages"]) {
       expect(names).not.toContain(n);
     }
     const all = toolList();

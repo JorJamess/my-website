@@ -19,8 +19,6 @@ import {
 } from "@/lib/schemas";
 import * as repo from "@/lib/server/repo";
 import { listMessages, setMessageRead } from "@/lib/server/messages";
-import { getVisitStats } from "@/lib/analytics-core";
-import { getEnv } from "@/lib/server/env";
 import { addDaysKey, formatLocal, localDateKey } from "@/lib/time";
 import { repeatLabel } from "@/lib/recurrence";
 import { scheduleLabel } from "@/lib/habits";
@@ -764,7 +762,7 @@ tools.push(
     name: "list_messages",
     title: "อ่านข้อความติดต่อ",
     description:
-      "ข้อความที่คนส่งมาจากฟอร์มติดต่อบนหน้า Portfolio (บริษัทเรื่องฝึกงาน หรือลูกค้าฟรีแลนซ์) เรียงใหม่ไปเก่า พร้อมจำนวนที่ยังไม่อ่าน",
+      "ข้อความเก่าที่คนเคยส่งมาจากฟอร์มติดต่อของ Portfolio (ปิดฟอร์มแล้ว ไม่มีข้อความใหม่เข้ามา) เรียงใหม่ไปเก่า พร้อมจำนวนที่ยังไม่อ่าน",
     schema: z.object({
       unread_only: z.boolean().optional().describe("เฉพาะที่ยังไม่อ่าน"),
       limit: z.number().int().min(1).max(100).optional(),
@@ -777,14 +775,6 @@ tools.push(
         messages: r.messages.map((m) => ({ ...m, created_at: formatLocal(m.created_at, tz) })),
       };
     },
-  }),
-  define({
-    name: "get_portfolio_stats",
-    title: "สถิติคนเปิดหน้า Portfolio",
-    description: "จำนวนคนเปิดหน้า Portfolio (นับต่อหน้า ไม่ใช้ cookie ไม่นับบอทและเจ้าของเว็บ) แยกรายวัน ภาษา เว็บที่ลิงก์มา และประเทศ",
-    schema: z.object({ days: z.number().int().min(1).max(90).optional().describe("ย้อนหลังกี่วัน (ค่าเริ่มต้น 14)") }),
-    annotations: { readOnlyHint: true },
-    run: async ({ days }) => getVisitStats((await getEnv()).DB, days ?? 14),
   }),
   define({
     name: "mark_message_read",

@@ -301,7 +301,7 @@ function NeedsAttention({ data, today, onOpenEvent }: { data: Summary; today: st
 
 type MoreKey = "money" | "messages" | "note";
 
-/** Money, messages and the quick note, folded into three small cards that open on click. */
+/** Money, the quick note and any leftover messages, folded into small cards that open on click. */
 function MoreRow({ today, recentNotes }: { today: string; recentNotes: Summary["recentNotes"] }) {
   const [open, setOpen] = useState<MoreKey | null>(null);
   const money = useData(() => api.moneySummary(), []);
@@ -316,13 +316,14 @@ function MoreRow({ today, recentNotes }: { today: string; recentNotes: Summary["
       value: money.error ? "Unavailable" : money.data ? `${formatBaht(money.data.net)} left` : "…",
       muted: !!money.error,
     },
-    { key: "messages", label: "Messages", value: !hasMessages ? "None yet" : unread ? `${unread} new` : "All read", muted: !hasMessages },
+    // old contact-form messages: the form is gone, so this only shows while there are some left to read
+    ...(hasMessages ? [{ key: "messages" as const, label: "Messages", value: unread ? `${unread} new` : "All read" }] : []),
     { key: "note", label: "Quick note", value: "Write something…", muted: true },
   ];
 
   return (
     <section className="mt-12 border-t pt-6" aria-label="More">
-      <div className="grid grid-cols-3 gap-2.5">
+      <div className={cn("grid gap-2.5", hasMessages ? "grid-cols-3" : "grid-cols-2")}>
         {tiles.map((t) => (
           <button
             key={t.key}
@@ -348,9 +349,9 @@ function MoreRow({ today, recentNotes }: { today: string; recentNotes: Summary["
           <MoneyCard />
         </div>
       )}
-      {open === "messages" && (
+      {open === "messages" && hasMessages && (
         <div className="motion-fade mt-4">
-          {hasMessages ? <MessagesCard /> : <Empty>No messages yet. They show up here when someone uses the contact form on your portfolio.</Empty>}
+          <MessagesCard />
         </div>
       )}
       {open === "note" && (

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useTheme } from "next-themes";
-import { ArrowLeft, CalendarDays, ChevronRight, ChartColumn, Wallet, Ellipsis, LayoutGrid, Sprout, Target, Images, ListChecks, Loader2, LogOut, Moon, NotebookPen, Plug, Search, ShieldCheck, Settings, Sun } from "lucide-react";
+import { CalendarDays, ChevronRight, ChartColumn, Wallet, Ellipsis, LayoutGrid, Sprout, Target, Images, ListChecks, Loader2, LogOut, Moon, NotebookPen, Plug, Search, ShieldCheck, Settings, Sun } from "lucide-react";
 import { useData } from "@/lib/client/use-data";
 import { api, UNAUTHORIZED_EVENT } from "@/lib/client/api";
 import { cn } from "@/lib/utils";
@@ -133,7 +133,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           ))}
         </nav>
         <div className="mt-auto flex items-center gap-0.5">
-          <BackToPortfolio />
           <SettingsLink active={pathname.startsWith("/app/settings")} />
           <ThemeToggle />
           <LogoutButton onDone={() => setAuthed(false)} />
@@ -154,8 +153,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Button variant="ghost" size="icon-sm" aria-label="Search" title="Search" onClick={() => setSearchOpen(true)}>
               <Search />
             </Button>
-            <BackToPortfolio />
-            <SettingsLink active={pathname.startsWith("/app/settings")} />
+              <SettingsLink active={pathname.startsWith("/app/settings")} />
             <ThemeToggle />
             <LogoutButton onDone={() => setAuthed(false)} />
           </div>
@@ -243,16 +241,6 @@ function TopBar({ pathname }: { pathname: string }) {
         {now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} · {now.toLocaleDateString("en-GB", { weekday: "short" })}
       </div>
     </div>
-  );
-}
-
-function BackToPortfolio() {
-  return (
-    <Button variant="ghost" size="icon-sm" asChild>
-      <a href="/" aria-label="Back to portfolio" title="Back to portfolio">
-        <ArrowLeft />
-      </a>
-    </Button>
   );
 }
 

@@ -7,14 +7,12 @@ const nextConfig: NextConfig = {
     // Workers Builds ใส่ WORKERS_CI_COMMIT_SHA ให้ตอน build บน Cloudflare
     NEXT_PUBLIC_COMMIT: process.env.WORKERS_CI_COMMIT_SHA?.slice(0, 7) ?? "local",
   },
-  // Portfolio สาธารณะเป็นไฟล์ HTML ล้วนใน public/portfolio (สร้างด้วยสกิล design-taste-frontend)
-  async rewrites() {
-    return {
-      beforeFiles: [
-        { source: "/", destination: "/portfolio/index.html" },
-        { source: "/th", destination: "/portfolio/th.html" },
-      ],
-    };
+  // The site is only the planner now; /th is an old portfolio address that may still be linked somewhere
+  async redirects() {
+    return [
+      { source: "/", destination: "/app", permanent: false },
+      { source: "/th", destination: "/app", permanent: false },
+    ];
   },
   turbopack: {
     rules: {

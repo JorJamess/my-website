@@ -36,8 +36,8 @@ const PROMPTS = [
   },
 ] as const;
 
-/** Tools a read-only token may see and call: must be marked readOnlyHint, minus ones that expose third-party text or visitor data. */
-const READ_SCOPE_DENY = new Set(["list_messages", "get_portfolio_stats"]);
+/** Tools a read-only token may see and call: must be marked readOnlyHint, minus ones that expose third-party text. */
+const READ_SCOPE_DENY = new Set(["list_messages"]);
 export type McpScope = "full" | "read";
 export const allowedForRead = (t: { name: string; annotations?: { readOnlyHint?: boolean } }) =>
   t.annotations?.readOnlyHint === true && !READ_SCOPE_DENY.has(t.name);

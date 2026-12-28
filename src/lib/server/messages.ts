@@ -27,28 +27,6 @@ const toMessage = (r: Row): ContactMessage => ({
   created_at: r.created_at,
 });
 
-/** ส่งได้ไม่เกิน LIMIT ข้อความต่อ IP ใน WINDOW */
-const LIMIT = 3;
-const WINDOW_MS = 60 * 60_000;
-
-export async function sentRecently(ip: string) {
-  const { DB } = await getEnv();
-  const since = new Date(Date.now() - WINDOW_MS).toISOString();
-  const row = await DB.prepare("SELECT COUNT(*) AS n FROM messages WHERE ip = ? AND created_at > ?").bind(ip, since).first<{ n: number }>();
-  return (row?.n ?? 0) >= LIMIT;
-}
-
-export async function saveMessage(input: { name: string; email: string; topic: MessageTopic; body: string; lang: string; ip: string }) {
-  const { DB } = await getEnv();
-  const id = crypto.randomUUID();
-  await DB.prepare(
-    "INSERT INTO messages (id, name, email, topic, body, lang, read, ip, created_at) VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?)",
-  )
-    .bind(id, input.name, input.email, input.topic, input.body, input.lang, input.ip, new Date().toISOString())
-    .run();
-  return id;
-}
-
 export async function listMessages(opts: { unreadOnly?: boolean; limit?: number } = {}) {
   const { DB } = await getEnv();
   const limit = Math.min(Math.max(opts.limit ?? 50, 1), 200);
