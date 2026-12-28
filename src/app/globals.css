@@ -209,20 +209,6 @@ main .overflow-hidden.rounded-full.bg-muted > div:first-child:not([class*="motio
   animation: grow-x 0.9s var(--ease-out-soft) 0.2s both;
 }
 
-/* Things you can open lift a little under the pointer */
-.lift {
-  transition: transform 0.2s var(--ease-out-soft), border-color 0.2s, box-shadow 0.2s;
-}
-@media (hover: hover) {
-  .lift:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 24px -12px color-mix(in oklab, var(--foreground) 35%, transparent);
-  }
-}
-.lift:active {
-  transform: scale(0.98);
-}
-
 /* Today timeline: the rail draws down, then each item follows */
 .timeline::before {
   transform-origin: top;

@@ -1,6 +1,6 @@
 # jameswebpupu
 
-A private planner (calendar, to-dos, habits, goals, notes, a money summary and a photo library), behind a password login at `/app`. It runs on Cloudflare Workers.
+A private planner (calendar, to-dos, habits, goals, notes and a money summary), behind a password login at `/app`. It runs on Cloudflare Workers.
 
 <p>
   <img src="docs/img/jameswebpupu-today.webp" alt="The Today page of the planner" width="46%">

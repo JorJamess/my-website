@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useTheme } from "next-themes";
-import { CalendarDays, ChevronRight, ChartColumn, Wallet, Ellipsis, LayoutGrid, Sprout, Target, Images, ListChecks, Loader2, LogOut, Moon, NotebookPen, Plug, Search, ShieldCheck, Settings, Sun } from "lucide-react";
+import { CalendarDays, ChevronRight, ChartColumn, Wallet, Ellipsis, LayoutGrid, Sprout, Target, ListChecks, Loader2, LogOut, Moon, NotebookPen, Plug, Search, ShieldCheck, Settings, Sun } from "lucide-react";
 import { useData } from "@/lib/client/use-data";
 import { api, UNAUTHORIZED_EVENT } from "@/lib/client/api";
 import { cn } from "@/lib/utils";
@@ -26,7 +26,6 @@ const NAV = [
   { href: "/app/insights", label: "Insights", icon: ChartColumn },
   { href: "/app/money", label: "Money", icon: Wallet },
   { href: "/app/notes", label: "Notes", icon: NotebookPen },
-  { href: "/app/library", label: "Library", icon: Images },
   { href: "/app/connect", label: "Claude", icon: Plug },
   { href: "/app/approvals", label: "Approvals", icon: ShieldCheck },
 ] as const;
@@ -35,7 +34,7 @@ const NAV = [
 const GROUPS: { title: string; hrefs: string[] }[] = [
   { title: "Today", hrefs: ["/app", "/app/calendar"] },
   { title: "Plan", hrefs: ["/app/todos", "/app/habits", "/app/goals"] },
-  { title: "Money & memories", hrefs: ["/app/money", "/app/notes", "/app/library", "/app/insights"] },
+  { title: "Money & notes", hrefs: ["/app/money", "/app/notes", "/app/insights"] },
   { title: "System", hrefs: ["/app/connect", "/app/approvals"] },
 ];
 
