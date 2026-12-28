@@ -18,6 +18,7 @@
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
+  --color-hero: var(--hero);
   --color-chart-5: var(--chart-5);
   --color-chart-4: var(--chart-4);
   --color-chart-3: var(--chart-3);
@@ -75,11 +76,12 @@
   --border: #DFE0E4;
   --input: #CFD1D6;
   --ring: #0B5ED7;
-  --chart-1: #f97316;
-  --chart-2: #3b82f6;
-  --chart-3: #94a3b8;
-  --chart-4: #ec4899;
-  --chart-5: #10b981;
+  --chart-1: #1673ee;
+  --chart-2: #e07000;
+  --chart-3: #8b5cf6;
+  --chart-4: #0f9f5f;
+  --chart-5: #94a3b8;
+  --hero: #0B5ED7;
   --radius: 0.75rem;
   --positive: #0B7A48;
   --sidebar: #E3E4E6;
@@ -114,11 +116,12 @@
   --border: #2C2D32;
   --input: #3D3F46;
   --ring: #5B9BFF;
-  --chart-1: #fb923c;
-  --chart-2: #60a5fa;
-  --chart-3: #94a3b8;
-  --chart-4: #f472b6;
-  --chart-5: #34d399;
+  --chart-1: #3b86f7;
+  --chart-2: #d9730d;
+  --chart-3: #9270f5;
+  --chart-4: #17a566;
+  --chart-5: #94a3b8;
+  --hero: #0B5ED7;
   --positive: #5CC08A;
   --sidebar: #0C0D0F;
   --sidebar-foreground: #F0F0F1;
@@ -165,7 +168,7 @@
 }
 /* ------------------------------------------------------------------
    Motion
-   One orchestrated load moment on Today (date, timeline, money bar),
+   One orchestrated load moment on Today,
    plus motion that answers what the user just did.
    ------------------------------------------------------------------ */
 :root {
@@ -178,9 +181,6 @@
 }
 @keyframes fade {
   from { opacity: 0; }
-}
-@keyframes draw-y {
-  from { transform: scaleY(0); }
 }
 @keyframes grow-x {
   from { transform: scaleX(0); }
@@ -222,12 +222,6 @@ main [data-slot="card"]:nth-child(n + 6) { animation-delay: 250ms; }
 main .overflow-hidden.rounded-full.bg-muted > div:first-child:not([class*="motion-"]) {
   transform-origin: left;
   animation: grow-x 0.9s var(--ease-out-soft) 0.2s both;
-}
-
-/* Today timeline: the rail draws down, then each item follows */
-.timeline::before {
-  transform-origin: top;
-  animation: draw-y 0.8s var(--ease-out-soft) 0.15s both;
 }
 
 /* A strike line that runs across a title when it's marked done */

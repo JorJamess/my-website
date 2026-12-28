@@ -2,12 +2,11 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { CalendarDays, ChevronDown, ListChecks, Loader2, MapPin, Pin, Plus, Repeat, ShieldCheck, Sprout } from "lucide-react";
+import { ChevronDown, Loader2, Pin, Plus, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { api, notifyChanged } from "@/lib/client/api";
 import { useData } from "@/lib/client/use-data";
-import { COLOR_HEX } from "@/lib/colors";
-import { addDaysKey, eventDayRange, eventTimeLabel, formatDay, localDateKey, timeOf } from "@/lib/time";
+import { eventDayRange, formatDay, localDateKey } from "@/lib/time";
 import { formatBaht } from "@/lib/money-types";
 import type { CalendarEvent, Summary, Todo } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -17,14 +16,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { EventDialog } from "./event-dialog";
 import { TodoItem, dueLabel } from "./todo-list";
 import { GoalsToday } from "./goals-today";
-import { HabitsToday } from "./habits-today";
+import { HabitsHero } from "./habits-hero";
 import { MessagesCard } from "./messages-card";
 import { MoneyCard } from "./money-card";
 import { Pupu } from "./pupu";
-
-function daysBetween(a: string, b: string) {
-  return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
-}
+import { TodayStats } from "./today-stats";
+import { WeekCalendar } from "./week-calendar";
 
 function greeting() {
   const h = Number(new Date().toLocaleString("en-US", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Bangkok" }));
@@ -36,21 +33,13 @@ function greeting() {
 
 /** Today's progress from raw counts: events that can be ticked, habits due today, and tasks due today. */
 function todayProgress(data: Summary, today: string) {
-  const events = data.todayEvents.filter((e) => !e.repeat_days);
-  const dueTasks = data.todosFocus.filter((t) => t.due_date === today);
-  const parts = {
-    events: { done: events.filter((e) => e.done).length, total: events.length },
-    habits: { done: data.habitsToday.filter((h) => h.done).length, total: data.habitsToday.length },
-    tasks: { done: dueTasks.filter((t) => t.done).length, total: dueTasks.length },
-  };
-  const done = parts.events.done + parts.habits.done + parts.tasks.done;
-  const total = parts.events.total + parts.habits.total + parts.tasks.total;
-  return { parts, done, total };
+  const items = [...data.todayEvents.filter((e) => !e.repeat_days), ...data.habitsToday, ...data.todosFocus.filter((t) => t.due_date === today)];
+  return { done: items.filter((i) => i.done).length, total: items.length };
 }
 
 export function DashboardView() {
   const { data, loading, error } = useData(() => api.summary(), []);
-  const [dialog, setDialog] = useState<{ open: boolean; event: CalendarEvent | null }>({ open: false, event: null });
+  const [dialog, setDialog] = useState<{ open: boolean; event: CalendarEvent | null; date?: string; time?: string }>({ open: false, event: null });
   const openEvent = (event: CalendarEvent | null) => setDialog({ open: true, event });
   const { data: waiting } = useData(() => api.approvalCount().catch(() => 0), []);
   const today = data?.today ?? localDateKey();
@@ -59,14 +48,11 @@ export function DashboardView() {
   const allDone = !!progress && progress.total > 0 && progress.done === progress.total && attentionCount === 0;
 
   return (
-    <div>
-      <header className="flex flex-wrap items-end gap-x-6 gap-y-4 pb-5">
-        <p className="motion-rise text-[72px] leading-[0.85] font-semibold tracking-[-0.05em] text-foreground tabular-nums md:text-[96px]">
-          {today.slice(8)}
-        </p>
-        <div className="motion-rise pb-1" style={{ "--d": "90ms" } as React.CSSProperties}>
-          <h1 className="text-[22px] font-medium">{formatDay(today, { weekday: "long" })}</h1>
-          <p className="text-[15px] text-muted-foreground">{formatDay(today, { month: "long", year: "numeric" })}</p>
+    <div className="@container">
+      <header className="flex flex-wrap items-end gap-x-6 gap-y-3 pb-5">
+        <div>
+          <h1 className="text-[28px] leading-tight font-medium tracking-tight">{greeting()}</h1>
+          <p className="text-[15px] text-muted-foreground">{formatDay(today, { weekday: "long", day: "numeric", month: "long" })}</p>
         </div>
         <Button className="ml-auto h-9 px-4" onClick={() => openEvent(null)}>
           <Plus /> New event
@@ -85,135 +71,55 @@ export function DashboardView() {
 
       {error && <p className="mb-4 text-sm text-destructive">{error}</p>}
 
-      <section className="group/pupu flex items-center gap-4 tile px-5 py-4" aria-label="Today's progress">
-        <Pupu
-          size={48}
-          day={Number(today.slice(8))}
-          pose={allDone ? "cheer" : "happy"}
-          className="motion-pop"
-          title={allDone ? "Pupu is cheering: everything today is done" : "Pupu"}
-        />
-        <div className="min-w-0 flex-1">
-          {progress && progress.total > 0 ? (
-            <>
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-                <p className="text-[16px] font-medium">{allDone ? "All done for today. Nice work!" : `Today so far: ${progress.done} of ${progress.total} done`}</p>
-                <p className="hidden text-[13px] text-muted-foreground sm:block">{greeting()}</p>
-              </div>
-              <div className="my-2 h-1.5 overflow-hidden rounded-full bg-muted" role="img" aria-label={`${progress.done} of ${progress.total} done`}>
-                <div className="h-full rounded-full bg-foreground transition-[width] duration-500" style={{ width: `${(progress.done / progress.total) * 100}%` }} />
-              </div>
-              <p className="flex flex-wrap gap-x-4 text-[12.5px] text-muted-foreground tabular-nums">
-                {(
-                  [
-                    { icon: CalendarDays, part: progress.parts.events, label: "events" },
-                    { icon: Sprout, part: progress.parts.habits, label: "habits" },
-                    { icon: ListChecks, part: progress.parts.tasks, label: "tasks due today" },
-                  ] as const
-                )
-                  .filter((x) => x.part.total > 0)
-                  .map(({ icon: Icon, part, label }) => (
-                    <span key={label} className="inline-flex items-center gap-1.5" title={`${part.done} of ${part.total} ${label}`} aria-label={`${part.done} of ${part.total} ${label}`}>
-                      <Icon className="size-3.5" strokeWidth={1.7} aria-hidden />
-                      <b className="font-medium text-foreground">
-                        {part.done}/{part.total}
-                      </b>
-                    </span>
-                  ))}
-              </p>
-            </>
-          ) : (
-            <p className="text-[15px]">
-              <span className="font-medium">{loading && !data ? greeting() : "Nothing scheduled for today."}</span>{" "}
-              <span className="text-muted-foreground">{loading && !data ? "" : greeting()}</span>
-            </p>
-          )}
-        </div>
-      </section>
+      <TodayStats today={today} done={progress?.done ?? 0} total={progress?.total ?? 0} />
 
-      {data && attentionCount > 0 && <NeedsAttention data={data} today={today} onOpenEvent={openEvent} />}
-
-      <div className="mt-3 grid gap-3 lg:grid-cols-[1.35fr_1fr]">
-        <div className="tile min-w-0 px-5 py-4">
-          <SectionLabel>Today</SectionLabel>
-          {loading && !data ? (
-            <Skeleton />
-          ) : data && data.todayEvents.length ? (
-            <ol className="timeline relative pl-[22px] before:absolute before:top-1.5 before:bottom-1.5 before:left-1 before:w-px before:bg-border">
-              {data.todayEvents.map((e, i) => (
-                <TimelineItem key={`${e.id}:${e.start_at}`} event={e} onOpen={openEvent} index={i} />
-              ))}
-            </ol>
-          ) : (
-            <div className="group/pupu flex items-center gap-3 py-2">
-              <Pupu size={56} pose="sleepy" />
-              <p className="text-[15px] text-muted-foreground">
-                No events today.{" "}
-                <button className="font-medium text-brand underline-offset-4 hover:underline" onClick={() => openEvent(null)}>
-                  Add an event
-                </button>
-              </p>
-            </div>
-          )}
-
-          <SectionLabel className="mt-8">Up next</SectionLabel>
-          {data?.upcoming.length ? (
-            <ul>
-              {data.upcoming.map((e) => {
-                const [s, en] = eventDayRange(e);
-                const dayLabel = s === addDaysKey(today, 1) ? "Tomorrow" : `${formatDay(s, { weekday: "short" })} ${Number(s.slice(8))}`;
-                const right = e.all_day ? (s === en ? "All day" : `${daysBetween(s, en) + 1} days`) : timeOf(e.start_at);
-                return (
-                  <li key={`${e.id}:${e.start_at}`} className="border-t">
-                    <button
-                      onClick={() => openEvent(e)}
-                      className="grid w-full grid-cols-[84px_1fr_auto] items-baseline gap-3 py-3 text-left text-[15px] transition-colors hover:bg-muted/40"
-                    >
-                      <span className="text-muted-foreground">{dayLabel}</span>
-                      <span className="truncate">
-                        <span className="mr-2 inline-block size-[7px] -translate-y-px rounded-full" style={{ background: COLOR_HEX[e.color] }} />
-                        <span className="strike-line" data-done={e.done}>
-                          {e.title}
-                        </span>
-                      </span>
-                      <span className="text-muted-foreground tabular-nums">{right}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            !loading && <Empty>Nothing in the next 7 days.</Empty>
-          )}
-        </div>
-
-        <div className="min-w-0 space-y-3">
-          {data?.habitsToday.length ? <HabitsToday habits={data.habitsToday} /> : null}
-          {data?.goalsActive.length ? <GoalsToday goals={data.goalsActive} /> : null}
-          <div className="tile px-5 py-4">
+      {/* phone: habits, tasks, calendar · tablet: tasks beside habits, calendar below · wide: three columns */}
+      <div className="grid gap-3 @xl:grid-cols-2 @4xl:grid-cols-[1.1fr_1.4fr_0.88fr]">
+        <div className="order-2 flex min-w-0 flex-col gap-3 @xl:order-1">
+          {data && attentionCount > 0 && <NeedsAttention data={data} today={today} onOpenEvent={openEvent} />}
+          <div className="tile grow px-5 py-4">
             <SectionLabel>
-              Tasks <span className="ml-1.5 font-normal">· due today and high priority</span>
+              Priority tasks
               <Link href="/app/todos" className="ml-auto font-normal hover:text-brand">
                 See all{data?.counts.todosOpen ? ` (${data.counts.todosOpen})` : ""}
               </Link>
             </SectionLabel>
-            {data?.todosFocus.length ? (
-              <ul>
+            {loading && !data ? (
+              <Skeleton />
+            ) : data?.todosFocus.length ? (
+              <ul className="tile-list">
                 {data.todosFocus.map((t) => (
                   <TodoItem key={t.id} todo={t} compact />
                 ))}
               </ul>
             ) : (
-              !loading && (
-                <Empty>
-                  Nothing due today.{" "}
-                  <Link href="/app/todos" className="font-medium text-brand underline-offset-4 hover:underline">
-                    Open your list
-                  </Link>
-                </Empty>
-              )
+              <Empty>
+                Nothing due today.{" "}
+                <Link href="/app/todos" className="font-medium text-brand underline-offset-4 hover:underline">
+                  Open your list
+                </Link>
+              </Empty>
             )}
           </div>
+          {data?.goalsActive.length ? <GoalsToday goals={data.goalsActive} /> : null}
+        </div>
+
+        <div className="order-3 min-w-0 @xl:col-span-2 @4xl:order-2 @4xl:col-span-1">
+          <WeekCalendar today={today} upcoming={data?.upcoming ?? []} onOpen={openEvent} onNewAt={(date, time) => setDialog({ open: true, event: null, date, time })} />
+        </div>
+
+        <div className="order-1 flex min-w-0 flex-col gap-3 @xl:order-2 @4xl:order-3">
+          <HabitsHero habits={data?.habitsToday ?? []} loading={loading && !data} />
+          <section className="tile group/pupu flex grow items-center gap-3 px-5 py-4 @xl:flex-col @xl:justify-center @xl:text-center" aria-label="Pupu">
+            <Pupu
+              size={72}
+              day={Number(today.slice(8))}
+              pose={allDone ? "cheer" : progress && progress.total === 0 ? "sleepy" : "happy"}
+              className="motion-pop shrink-0"
+              title={allDone ? "Pupu is cheering: everything today is done" : "Pupu"}
+            />
+            <p className="text-[14.5px]">{pupuLine(progress, attentionCount, allDone)}</p>
+          </section>
         </div>
       </div>
 
@@ -222,11 +128,21 @@ export function DashboardView() {
       <EventDialog
         open={dialog.open}
         event={dialog.event}
-        defaultDate={today}
+        defaultDate={dialog.date ?? today}
+        defaultTime={dialog.time}
         onOpenChange={(open) => setDialog((d) => ({ ...d, open }))}
       />
     </div>
   );
+}
+
+function pupuLine(progress: { done: number; total: number } | null, late: number, allDone: boolean) {
+  if (!progress) return " ";
+  if (allDone) return "All done for today. Nice work!";
+  if (progress.total === 0) return late ? `Nothing planned today, but ${late} thing${late === 1 ? " is" : "s are"} late.` : "Nothing planned today. Enjoy it.";
+  const left = progress.total - progress.done;
+  if (left === 0) return `Today is done. ${late} late thing${late === 1 ? "" : "s"} to go.`;
+  return progress.done === 0 ? `${left} thing${left === 1 ? "" : "s"} to do today. Pick an easy one first.` : `${left} left today. Keep going!`;
 }
 
 /** Overdue tasks and events in one calm box, each tickable. Only shown when there is something. */
@@ -283,7 +199,7 @@ function NeedsAttention({ data, today, onOpenEvent }: { data: Summary; today: st
   ];
   const shown = all ? items : items.slice(0, 3);
   return (
-    <section className="mt-3 tile px-5 py-4" aria-label="Needs attention">
+    <section className="tile px-5 py-4" aria-label="Needs attention">
       <h2 className="mb-1 text-[13.5px] font-medium text-destructive">Needs attention · {items.length}</h2>
       <ul>
         {shown.map((i) => (
@@ -385,63 +301,6 @@ function MoreRow({ today, recentNotes }: { today: string; recentNotes: Summary["
         </div>
       )}
     </section>
-  );
-}
-
-function TimelineItem({
-  event,
-  onOpen,
-  index,
-  late,
-}: {
-  event: CalendarEvent;
-  onOpen: (e: CalendarEvent) => void;
-  index: number;
-  late?: boolean;
-}) {
-  const delay = { "--d": `${250 + index * 90}ms` } as React.CSSProperties;
-  async function toggleDone(done: boolean) {
-    try {
-      await api.updateEvent(event.id, { done });
-      notifyChanged();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't update the event");
-    }
-  }
-  const [start] = eventDayRange(event);
-  return (
-    <li className="relative flex items-start gap-3 pb-5 last:pb-1">
-      <span
-        aria-hidden
-        className="motion-pop absolute top-[7px] -left-[22px] size-[9px] rounded-full ring-[3px] ring-card"
-        style={{ background: COLOR_HEX[event.color], ...delay }}
-      />
-      <button type="button" onClick={() => onOpen(event)} className="motion-rise min-w-0 flex-1 text-left" style={delay}>
-        <span className={cn("block text-[13px] text-muted-foreground tabular-nums", late && "text-destructive")}>
-          {late ? `Overdue since ${formatDay(start, { month: "short", day: "numeric" })}` : eventTimeLabel(event)}
-        </span>
-        <span className="block text-[17px] font-medium">
-          <span className="strike-line" data-done={event.done}>
-            {event.title}
-          </span>
-        </span>
-        {event.location && (
-          <span className="flex items-center gap-1 text-[13.5px] text-muted-foreground">
-            <MapPin className="size-3" /> {event.location}
-          </span>
-        )}
-      </button>
-      {event.repeat_days ? (
-        <Repeat aria-label="Repeats" className="mt-1.5 size-3.5 text-muted-foreground/60" />
-      ) : (
-        <Checkbox
-          className="mt-1"
-          checked={event.done}
-          onCheckedChange={(v) => toggleDone(v === true)}
-          aria-label={event.done ? `Mark ${event.title} as not done` : `Mark ${event.title} as done`}
-        />
-      )}
-    </li>
   );
 }
 

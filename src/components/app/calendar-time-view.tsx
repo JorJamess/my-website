@@ -12,7 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 
 export const HOUR_H = 52; // px per hour
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
-const nowMinutes = () => {
+export const nowMinutes = () => {
   const t = splitLocal(new Date().toISOString()).time;
   return Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 };
