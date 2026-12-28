@@ -1,5 +1,5 @@
 import { addDaysKey, weekdayIndex } from "./time";
-import type { Habit, HabitDayState, HabitStats } from "./types";
+import type { Habit, HabitAmounts, HabitDayState, HabitStats } from "./types";
 
 type Schedule = Pick<Habit, "schedule_type" | "weekdays" | "interval_days" | "start_date">;
 
@@ -95,6 +95,27 @@ export function buildHistory(h: Schedule, done: Set<string>, today: string, week
     out.push({ day, state: dayState(h, done, today, day) });
   }
   return out;
+}
+
+/** The most that can be recorded for one habit in one day (1440 is a whole day in minutes). */
+export const MAX_AMOUNT = 1440;
+
+/** "45 min", "2 h", "2 h 15 min" (short: "2h 15m"), or "6 glasses" for other units. */
+export function formatAmount(n: number, unit: string, short = false): string {
+  if (unit !== "min") return `${n.toLocaleString("en-US")} ${unit}`;
+  if (n < 60) return `${n} min`;
+  if (short) return n % 60 ? `${Math.floor(n / 60)}h ${n % 60}m` : `${n / 60}h`;
+  return n % 60 ? `${Math.floor(n / 60)} h ${n % 60} min` : `${n / 60} h`;
+}
+
+/** The quick-add buttons shown for a unit. */
+export const quickAdds = (unit: string): number[] => (unit === "min" ? [15, 30] : [1]);
+
+/** Totals for today, this week and last week (Monday to Sunday) from the amount recorded on each day. */
+export function sumAmounts(unit: string, byDay: Map<string, number>, today: string): HabitAmounts {
+  const monday = weekStart(today);
+  const sum = (from: string, to: string) => [...byDay].reduce((n, [d, a]) => (d >= from && d <= to ? n + a : n), 0);
+  return { unit, today: byDay.get(today) ?? 0, week: sum(monday, addDaysKey(monday, 6)), last_week: sum(addDaysKey(monday, -7), addDaysKey(monday, -1)) };
 }
 
 export const SCHEDULE_WEEKDAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;

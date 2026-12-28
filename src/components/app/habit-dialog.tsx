@@ -24,6 +24,8 @@ type Form = {
   weekdays: number[];
   interval: string;
   start: string;
+  record: "tick" | "min" | "other";
+  unit: string;
 };
 
 function initial(h: Habit | null): Form {
@@ -36,8 +38,10 @@ function initial(h: Habit | null): Form {
       weekdays: h.weekdays ?? [],
       interval: String(h.interval_days ?? 2),
       start: h.start_date,
+      record: !h.unit ? "tick" : h.unit === "min" ? "min" : "other",
+      unit: h.unit && h.unit !== "min" ? h.unit : "",
     };
-  return { title: "", description: "", color: "blue", type: "daily", weekdays: [1, 2, 3, 4, 5], interval: "2", start: localDateKey() };
+  return { title: "", description: "", color: "blue", type: "daily", weekdays: [1, 2, 3, 4, 5], interval: "2", start: localDateKey(), record: "tick", unit: "" };
 }
 
 export function HabitDialog({ open, onOpenChange, habit }: { open: boolean; onOpenChange: (o: boolean) => void; habit: Habit | null }) {
@@ -56,6 +60,12 @@ const TYPES: { id: HabitScheduleType; label: string }[] = [
   { id: "interval", label: "Every few days" },
 ];
 
+const RECORDS: { id: Form["record"]; label: string }[] = [
+  { id: "tick", label: "Just tick it" },
+  { id: "min", label: "Minutes" },
+  { id: "other", label: "Another number" },
+];
+
 function HabitForm({ habit, onClose }: { habit: Habit | null; onClose: () => void }) {
   const [f, setF] = useState<Form>(() => initial(habit));
   const [saving, setSaving] = useState(false);
@@ -70,7 +80,9 @@ function HabitForm({ habit, onClose }: { habit: Habit | null; onClose: () => voi
         ? "Pick at least one day"
         : f.type === "interval" && !(Number.isInteger(interval) && interval >= 2 && interval <= 365)
           ? "Enter a number of days from 2 to 365"
-          : null;
+          : f.record === "other" && !f.unit.trim()
+            ? "Say what the number counts, like pages"
+            : null;
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -85,6 +97,7 @@ function HabitForm({ habit, onClose }: { habit: Habit | null; onClose: () => voi
         weekdays: f.type === "weekdays" ? f.weekdays : null,
         interval_days: f.type === "interval" ? interval : null,
         start_date: f.start,
+        unit: f.record === "tick" ? null : f.record === "min" ? "min" : f.unit.trim(),
       };
       if (habit) await api.updateHabit(habit.id, payload);
       else await api.createHabit(payload);
@@ -190,6 +203,28 @@ function HabitForm({ habit, onClose }: { habit: Habit | null; onClose: () => voi
             <span className="text-muted-foreground">days</span>
           </div>
         )}
+      </div>
+
+      <div className="space-y-2">
+        <Label>What to record</Label>
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="What to record">
+          {RECORDS.map((r) => (
+            <button
+              key={r.id}
+              type="button"
+              aria-pressed={f.record === r.id}
+              onClick={() => set("record", r.id)}
+              className={cn(
+                "h-8 rounded-full border px-3 text-[13px] transition-colors",
+                f.record === r.id ? "border-foreground bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {r.label}
+            </button>
+          ))}
+          {f.record === "other" && <Input aria-label="What the number counts" placeholder="pages" maxLength={16} className="h-8 w-28" value={f.unit} onChange={(e) => set("unit", e.target.value)} />}
+        </div>
+        {f.record !== "tick" && <p className="text-[13px] text-muted-foreground">Any amount counts as done for the day.</p>}
       </div>
 
       <div className="space-y-2">

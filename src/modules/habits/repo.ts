@@ -1,7 +1,7 @@
 import "server-only";
 import type { EventColor, Habit, HabitOverview, HabitToday } from "@/lib/types";
 import { checkHabitSchedule, type CheckinInput, type HabitCreateInput, type HabitUpdateInput } from "@/lib/schemas";
-import { buildHistory, computeStats } from "@/lib/habits";
+import { buildHistory, computeStats, MAX_AMOUNT, sumAmounts } from "@/lib/habits";
 import { parseRepeatDays, serializeRepeatDays } from "@/lib/recurrence";
 import { isValidDate, localDateKey, parseLocal } from "@/lib/time";
 import { ctx, InputError } from "../core";
@@ -43,8 +43,8 @@ export async function createHabit(input: HabitCreateInput): Promise<Habit> {
   const id = crypto.randomUUID();
   await db
     .prepare(
-      `INSERT INTO habits (id, title, description, color, schedule_type, weekdays, interval_days, start_date, archived_at, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)`,
+      `INSERT INTO habits (id, title, description, color, schedule_type, weekdays, interval_days, start_date, unit, archived_at, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)`,
     )
     .bind(
       id,
@@ -55,6 +55,7 @@ export async function createHabit(input: HabitCreateInput): Promise<Habit> {
       input.schedule_type === "weekdays" ? serializeRepeatDays(input.weekdays) : null,
       input.schedule_type === "interval" ? (input.interval_days ?? null) : null,
       start,
+      input.unit?.trim() || null,
       now,
       now,
     )
@@ -77,7 +78,7 @@ export async function updateHabit(id: string, input: HabitUpdateInput): Promise<
   const archived = input.archived === undefined ? cur.archived_at : input.archived ? (cur.archived_at ?? now) : null;
   await db
     .prepare(
-      `UPDATE habits SET title=?, description=?, color=?, schedule_type=?, weekdays=?, interval_days=?, start_date=?, archived_at=?, updated_at=? WHERE id=?`,
+      `UPDATE habits SET title=?, description=?, color=?, schedule_type=?, weekdays=?, interval_days=?, start_date=?, unit=?, archived_at=?, updated_at=? WHERE id=?`,
     )
     .bind(
       input.title?.trim() ?? cur.title,
@@ -87,6 +88,7 @@ export async function updateHabit(id: string, input: HabitUpdateInput): Promise<
       type === "weekdays" ? serializeRepeatDays(weekdays) : null,
       type === "interval" ? interval : null,
       start,
+      input.unit === undefined ? cur.unit : input.unit?.trim() || null,
       archived,
       now,
       id,
@@ -104,7 +106,10 @@ export async function deleteHabit(id: string): Promise<boolean> {
   return (r.meta.changes ?? 0) > 0;
 }
 
-/** Tick (or untick) a habit for one day. Past days are allowed, future days are not. */
+/**
+ * Tick (or untick) a habit for one day. Past days are allowed, future days are not.
+ * A habit with a unit can also take a number: `amount` sets the day's total (0 clears the day), `add` adds to it.
+ */
 export async function setCheckin(id: string, input: CheckinInput = {}): Promise<{ habit: Habit; day: string; done: boolean }> {
   const { db, tz } = await ctx();
   const habit = await getHabit(id);
@@ -113,14 +118,18 @@ export async function setCheckin(id: string, input: CheckinInput = {}): Promise<
   const day = input.day ?? today;
   assertDay(day, "day");
   if (day > today) throw new InputError("You can't check in for a day that hasn't happened yet");
-  const done = input.done ?? true;
+  const numbered = input.amount !== undefined || input.add !== undefined;
+  if (numbered && !habit.unit) throw new InputError("This habit is only ticked. Give it a unit first to record numbers");
+  const done = (input.done ?? true) && input.amount !== 0;
   if (done) {
+    // one statement, so two quick taps on "+15" both count
     await db
       .prepare(
-        `INSERT INTO habit_checkins (habit_id, day, note, created_at) VALUES (?1, ?2, ?3, ?4)
-         ON CONFLICT(habit_id, day) DO UPDATE SET note = COALESCE(?3, note)`,
+        `INSERT INTO habit_checkins (habit_id, day, note, created_at, amount) VALUES (?1, ?2, ?3, ?4, COALESCE(?5, ?6))
+         ON CONFLICT(habit_id, day) DO UPDATE SET note = COALESCE(?3, note),
+           amount = COALESCE(?5, CASE WHEN ?6 IS NULL THEN amount ELSE MIN(${MAX_AMOUNT}, COALESCE(amount, 0) + ?6) END)`,
       )
-      .bind(id, day, input.note?.trim() || null, new Date().toISOString())
+      .bind(id, day, input.note?.trim() || null, new Date().toISOString(), input.amount ?? null, input.add ?? null)
       .run();
   } else {
     await db.prepare("DELETE FROM habit_checkins WHERE habit_id = ? AND day = ?").bind(id, day).run();
@@ -128,12 +137,13 @@ export async function setCheckin(id: string, input: CheckinInput = {}): Promise<
   return { habit, day, done };
 }
 
-async function checkinsByHabit(db: D1Database): Promise<Map<string, Set<string>>> {
-  const { results } = await db.prepare("SELECT habit_id, day FROM habit_checkins").all<{ habit_id: string; day: string }>();
-  const map = new Map<string, Set<string>>();
+/** habit id -> day -> amount recorded that day (0 when it was only ticked) */
+async function checkinsByHabit(db: D1Database): Promise<Map<string, Map<string, number>>> {
+  const { results } = await db.prepare("SELECT habit_id, day, amount FROM habit_checkins").all<{ habit_id: string; day: string; amount: number | null }>();
+  const map = new Map<string, Map<string, number>>();
   for (const r of results) {
-    if (!map.has(r.habit_id)) map.set(r.habit_id, new Set());
-    map.get(r.habit_id)!.add(r.day);
+    if (!map.has(r.habit_id)) map.set(r.habit_id, new Map());
+    map.get(r.habit_id)!.set(r.day, r.amount ?? 0);
   }
   return map;
 }
@@ -144,8 +154,15 @@ export async function getHabitsOverview(opts: { includeArchived?: boolean } = {}
   const today = localDateKey(new Date(), tz);
   const [habits, byHabit] = await Promise.all([listHabits(opts), checkinsByHabit(db)]);
   return habits.map((h) => {
-    const done = byHabit.get(h.id) ?? new Set<string>();
-    return { ...h, stats: computeStats(h, done, today), history: buildHistory(h, done, today) };
+    const byDay = byHabit.get(h.id) ?? new Map<string, number>();
+    const done = new Set(byDay.keys());
+    const history = buildHistory(h, done, today);
+    return {
+      ...h,
+      stats: computeStats(h, done, today),
+      history: h.unit ? history.map((d) => ({ ...d, amount: byDay.get(d.day) ?? 0 })) : history,
+      amounts: h.unit ? sumAmounts(h.unit, byDay, today) : null,
+    };
   });
 }
 
@@ -154,5 +171,5 @@ export async function getHabitsToday(): Promise<HabitToday[]> {
   const overview = await getHabitsOverview();
   return overview
     .filter((h) => h.stats.scheduled_today)
-    .map((h) => ({ id: h.id, title: h.title, color: h.color, done: h.stats.done_today, current_streak: h.stats.current_streak }));
+    .map((h) => ({ id: h.id, title: h.title, color: h.color, done: h.stats.done_today, current_streak: h.stats.current_streak, amounts: h.amounts }));
 }

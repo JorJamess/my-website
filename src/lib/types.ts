@@ -84,6 +84,8 @@ export type Habit = {
   weekdays: number[] | null; // 0 = Sunday
   interval_days: number | null;
   start_date: string; // YYYY-MM-DD
+  /** null = just tick it, "min" = minutes, anything else is the word after the number */
+  unit: string | null;
   archived_at: string | null;
   created_at: string;
   updated_at: string;
@@ -105,10 +107,14 @@ export type HabitStats = {
 export type HabitOverview = Habit & {
   stats: HabitStats;
   /** the last 12 weeks, Monday of the first week up to Sunday of this week */
-  history: { day: string; state: HabitDayState }[];
+  history: { day: string; state: HabitDayState; amount?: number }[];
+  /** totals for habits with a unit, null for the ones that are only ticked */
+  amounts: HabitAmounts | null;
 };
 
-export type HabitToday = { id: string; title: string; color: EventColor; done: boolean; current_streak: number };
+export type HabitAmounts = { unit: string; today: number; week: number; last_week: number };
+
+export type HabitToday = { id: string; title: string; color: EventColor; done: boolean; current_streak: number; amounts: HabitAmounts | null };
 
 export const GOAL_STATUSES = ["active", "paused", "done", "cancelled"] as const;
 export type GoalStatus = (typeof GOAL_STATUSES)[number];

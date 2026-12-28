@@ -129,7 +129,8 @@ export async function describeRun(tool: string, args: Record<string, unknown>): 
   if (tool === "add_milestone") return `Added milestone${title}`;
   if (tool === "check_in_habit") {
     const t = await titleOf("habit", args.id);
-    return `Checked in habit${t ? ` “${t}”` : ""}${typeof args.day === "string" ? ` for ${args.day}` : ""}`;
+    const n = typeof args.add === "number" ? ` (+${args.add})` : typeof args.amount === "number" ? ` (${args.amount})` : "";
+    return `Checked in habit${t ? ` “${t}”` : ""}${n}${typeof args.day === "string" ? ` for ${args.day}` : ""}`;
   }
   if (tool === "mark_message_read") return "Marked a message as read";
   if (tool.startsWith("update_")) return (await describeAction(tool, args)).replace(/^Edit/, "Updated");
