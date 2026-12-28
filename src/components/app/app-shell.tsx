@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { LoginScreen } from "./login-screen";
+import { Art, ArtProvider, useArt } from "./art";
 import { Pupu } from "./pupu";
 import { SearchButton, SearchPalette } from "./search-palette";
 
@@ -100,11 +101,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const isActive = (href: string) => (href === "/app" ? pathname === "/app" : pathname.startsWith(href));
 
   return (
+    <ArtProvider>
     <div className="flex min-h-dvh">
       {/* Sidebar (desktop) */}
       <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col overflow-y-auto py-6 pr-1 pl-4 md:flex">
         <Link href="/app" className="group/pupu mb-6 flex items-center gap-2 px-1.5 text-[15px] font-semibold tracking-tight">
-          <Pupu size={30} />
+          <Logo className="size-[30px]" />
           {SITE_NAME}
         </Link>
         <SearchButton onClick={() => setSearchOpen(true)} className="mb-3" />
@@ -145,7 +147,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* Top bar (mobile) */}
         <header className="sticky top-0 z-30 flex h-12 items-center justify-between bg-background/85 px-4 backdrop-blur md:hidden">
           <Link href="/app" className="group/pupu flex items-center gap-1.5 text-[15px] font-semibold tracking-tight">
-            <Pupu size={26} />
+            <Logo className="size-[26px]" />
             {SITE_NAME}
           </Link>
           <div className="flex items-center gap-0.5">
@@ -211,6 +213,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
       <SearchPalette open={searchOpen} onOpenChange={setSearchOpen} />
     </div>
+    </ArtProvider>
   );
 }
 
@@ -289,4 +292,11 @@ function LogoutButton({ onDone }: { onDone: () => void }) {
       <LogOut />
     </Button>
   );
+}
+
+/** The owner's own picture, or Pupu. Keeps its space while that is still unknown. */
+function Logo({ className }: { className: string }) {
+  const own = useArt("logo");
+  if (own) return <Art slot="logo" className={cn("shrink-0 rounded-[9px] object-cover", className)} />;
+  return <span className={cn("grid shrink-0 place-items-center", className)}>{own === false && <Pupu size={28} />}</span>;
 }

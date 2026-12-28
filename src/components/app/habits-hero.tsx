@@ -7,14 +7,20 @@ import { localDateKey } from "@/lib/time";
 import { ringSegments } from "@/lib/today-stats";
 import type { HabitToday } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { Art, useArt } from "./art";
 import { AmountRow, recordCheckin } from "./habit-amount";
 
-/** The blue tile on Today: one ring segment per habit due today, and a button to tick each one. */
+/** The blue tile on Today (black when the owner has a picture for it): one ring segment per habit due today, and a button to tick each one. */
 export function HabitsHero({ habits, loading }: { habits: HabitToday[]; loading?: boolean }) {
   const done = habits.filter((h) => h.done).length;
+  const art = useArt("habits");
 
   return (
-    <section className="flex flex-col rounded-[1.25rem] bg-hero p-5 text-white [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-white" aria-label="Habits today">
+    <section
+      className={cn("relative isolate flex flex-col overflow-hidden rounded-[1.25rem] p-5 text-white [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-white", art === false ? "bg-hero" : "bg-black")}
+      aria-label="Habits today"
+    >
+      {art && <Art slot="habits" className="absolute top-11 -right-3 -z-10 h-[190px] @max-xl:right-6" />}
       <h2 className="flex items-baseline justify-between text-[16px] font-medium">
         Habits today
         <Link href="/app/habits" className="text-[13px] font-normal hover:underline">
@@ -24,13 +30,13 @@ export function HabitsHero({ habits, loading }: { habits: HabitToday[]; loading?
 
       {habits.length ? (
         <>
-          <div className="relative mx-auto my-4 w-full max-w-[150px]">
+          <div className={cn("relative my-4 w-full", art === false ? "mx-auto max-w-[150px]" : "mt-10 mb-12 max-w-[96px]")}>
             <svg viewBox="0 0 160 160" className="block w-full" aria-hidden>
               {ringSegments(habits.length).map((d, i) => (
                 <path key={i} d={d} fill="none" stroke="#fff" strokeOpacity={i < done ? 1 : 0.28} strokeWidth="13" strokeLinecap="round" className="transition-[stroke-opacity] duration-300" />
               ))}
             </svg>
-            <p className="absolute inset-0 grid place-items-center text-[30px] font-medium tracking-tight tabular-nums" aria-label={`${done} of ${habits.length} habits done`}>
+            <p className={cn("absolute inset-0 grid place-items-center font-medium tracking-tight tabular-nums", art === false ? "text-[30px]" : "text-[26px]")} aria-label={`${done} of ${habits.length} habits done`}>
               {done}/{habits.length}
             </p>
           </div>
@@ -69,7 +75,7 @@ export function HabitsHero({ habits, loading }: { habits: HabitToday[]; loading?
           </ul>
         </>
       ) : (
-        <p className="mt-2 text-[14.5px]">
+        <p className={cn("mt-2 text-[14.5px]", art && "min-h-[170px] max-w-[45%]")}>
           {loading ? (
             "Loading…"
           ) : (

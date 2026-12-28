@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
+import { Art, useArt } from "./art";
 import { EventDialog } from "./event-dialog";
 import { TodoItem, dueLabel } from "./todo-list";
 import { GoalsToday } from "./goals-today";
@@ -39,6 +40,8 @@ function todayProgress(data: Summary, today: string) {
 
 export function DashboardView() {
   const { data, loading, error } = useData(() => api.summary(), []);
+  const heroArt = useArt("hero");
+  const doneArt = useArt("done");
   const [dialog, setDialog] = useState<{ open: boolean; event: CalendarEvent | null; date?: string; time?: string }>({ open: false, event: null });
   const openEvent = (event: CalendarEvent | null) => setDialog({ open: true, event });
   const { data: waiting } = useData(() => api.approvalCount().catch(() => 0), []);
@@ -49,12 +52,23 @@ export function DashboardView() {
 
   return (
     <div className="@container">
-      <header className="flex flex-wrap items-end gap-x-6 gap-y-3 pb-5">
-        <div>
+      <header
+        className={cn(
+          "flex flex-wrap items-end gap-x-6 gap-y-3",
+          heroArt === false ? "pb-5" : "relative isolate mb-3 min-h-[190px] flex-col !items-start justify-center overflow-hidden rounded-[1.25rem] bg-black px-6 py-6 text-white @xl:min-h-[220px] @xl:px-7",
+        )}
+      >
+        {heroArt && (
+          <Art
+            slot="hero"
+            className="absolute top-1/2 right-0 -z-10 w-[62%] max-w-[440px] -translate-y-[54%] [mask-image:linear-gradient(90deg,transparent,#000_28%)] @xl:w-[46%]"
+          />
+        )}
+        <div className={cn(heroArt !== false && "max-w-[58%]")}>
           <h1 className="text-[28px] leading-tight font-medium tracking-tight">{greeting()}</h1>
-          <p className="text-[15px] text-muted-foreground">{formatDay(today, { weekday: "long", day: "numeric", month: "long" })}</p>
+          <p className={cn("text-[15px]", heroArt === false ? "text-muted-foreground" : "text-white/75")}>{formatDay(today, { weekday: "long", day: "numeric", month: "long" })}</p>
         </div>
-        <Button className="ml-auto h-9 px-4" onClick={() => openEvent(null)}>
+        <Button className={cn("h-9 px-4", heroArt === false ? "ml-auto" : "bg-white text-black hover:bg-white/85")} onClick={() => openEvent(null)}>
           <Plus /> New event
         </Button>
       </header>
@@ -110,7 +124,10 @@ export function DashboardView() {
 
         <div className="order-1 flex min-w-0 flex-col gap-3 @xl:order-2 @4xl:order-3">
           <HabitsHero habits={data?.habitsToday ?? []} loading={loading && !data} />
-          <section className="tile group/pupu flex grow items-center gap-3 px-5 py-4 @xl:flex-col @xl:justify-center @xl:text-center" aria-label="Pupu">
+          <section className="tile group/pupu flex grow items-center gap-3 px-5 py-4 @xl:flex-col @xl:justify-center @xl:text-center" aria-label="How today is going">
+            {allDone && doneArt ? (
+              <Art slot="done" className="motion-pop size-[84px] shrink-0 rounded-2xl object-cover object-[35%_30%]" />
+            ) : (
             <Pupu
               size={72}
               day={Number(today.slice(8))}
@@ -118,6 +135,7 @@ export function DashboardView() {
               className="motion-pop shrink-0"
               title={allDone ? "Pupu is cheering: everything today is done" : "Pupu"}
             />
+            )}
             <p className="text-[14.5px]">{pupuLine(progress, attentionCount, allDone)}</p>
           </section>
         </div>

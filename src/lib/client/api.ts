@@ -4,6 +4,7 @@ import type { Analytics } from "@/modules/analytics/repo";
 import type { CalendarItems } from "@/modules/calendar/repo";
 import type { AuditEntry, PendingAction } from "@/lib/types";
 import type { CalendarEvent, Category, EventColor, GoalDetail, GoalOverview, HabitOverview, Note, NoteDetail, NoteFolder, SearchAllResult, Summary, Todo } from "@/lib/types";
+import type { ArtSlot } from "@/lib/art";
 import type { MoneyCalendar, MoneySummary, MoneyTransaction } from "@/lib/money-types";
 import type { EventCreateInput, EventUpdateInput, NoteCreateInput, NoteUpdateInput, NoteLinkInput, TodoCreateInput, TodoUpdateInput, HabitCreateInput, HabitUpdateInput, CheckinInput, GoalCreateInput, GoalUpdateInput, MilestoneCreateInput, MilestoneUpdateInput, GoalLinkInput } from "@/lib/schemas";
 
@@ -103,6 +104,7 @@ export const api = {
   checkin: (id: string, input: CheckinInput) => request<{ ok: true }>(`/api/habits/${id}/checkins`, json("PUT", input)),
 
   calendarItems: (from: string, to: string) => request<CalendarItems>(`/api/calendar/items?from=${from}&to=${to}`),
+  art: () => request<{ slots: ArtSlot[] }>("/api/art").then((r) => r.slots),
   colorNames: () => request<{ names: Record<EventColor, string> }>("/api/settings/colors").then((r) => r.names),
   setColorNames: (names: Partial<Record<EventColor, string>>) =>
     request<{ names: Record<EventColor, string> }>("/api/settings/colors", json("PUT", names)).then((r) => r.names),
