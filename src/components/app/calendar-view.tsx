@@ -210,7 +210,7 @@ export function CalendarView() {
                 key={v.id}
                 aria-pressed={view === v.id}
                 onClick={() => setView(v.id)}
-                className={cn("rounded-md px-3 py-1 text-[13.5px] transition-colors", view === v.id ? "bg-card font-medium shadow-sm" : "text-muted-foreground hover:text-foreground")}
+                className={cn("rounded-md px-3 py-1 text-[13.5px] transition-colors", view === v.id ? "bg-card font-medium shadow-sm dark:bg-input" : "text-muted-foreground hover:text-foreground")}
               >
                 {v.label}
               </button>

@@ -58,9 +58,9 @@ export function HabitsView() {
 
   return (
     <div className="mx-auto max-w-[760px]">
-      <header className="flex items-end gap-4 border-b pb-6">
+      <header className="flex items-end gap-4 pb-2">
         <div>
-          <h1 className="text-[28px] font-semibold tracking-tight">Habits</h1>
+          <h1 className="text-[28px] font-medium tracking-tight">Habits</h1>
           <p className="mt-1 text-[15px] text-muted-foreground">
             {formatDay(today, { weekday: "long", day: "numeric", month: "long" })}. Tick a habit when you&rsquo;ve done it.
           </p>
@@ -75,17 +75,17 @@ export function HabitsView() {
       {loading && !data ? (
         <div className="mt-6 space-y-3">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-28 animate-pulse rounded-lg bg-muted" />
+            <div key={i} className="h-28 animate-pulse rounded-[1.25rem] bg-card/60" />
           ))}
         </div>
       ) : data && data.length ? (
         <>
-          <div className="mt-6 grid grid-cols-3 gap-3">
+          <div className="mt-4 grid grid-cols-3 gap-3">
             <Stat label="Done today" value={scheduledToday.length ? `${doneToday} of ${scheduledToday.length}` : "Nothing due"} />
             <Stat label="Best streak now" value={best ? `${best} in a row` : "–"} />
             <Stat label="Last 30 days" value={totals && totals.s ? pct(totals.d / totals.s) : "–"} hint={totals && totals.s ? `${totals.d} of ${totals.s}` : undefined} />
           </div>
-          <ul className="mt-5 space-y-3">
+          <ul className="mt-3 space-y-3">
             {data.map((h) => (
               <HabitCard key={h.id} habit={h} onEdit={() => setDialog({ open: true, habit: h })} />
             ))}
@@ -112,7 +112,7 @@ export function HabitsView() {
 
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-lg bg-muted px-3.5 py-3">
+    <div className="tile px-4 py-3.5">
       <p className="text-[12px] text-muted-foreground">{label}</p>
       <p className="mt-0.5 text-[19px] leading-tight font-medium tabular-nums">{value}</p>
       {hint && <p className="text-[12px] text-muted-foreground tabular-nums">{hint}</p>}
@@ -135,7 +135,7 @@ function HabitCard({ habit: h, onEdit }: { habit: HabitOverview; onEdit: () => v
   }
 
   return (
-    <li className="rounded-lg border bg-card px-4 py-3.5">
+    <li className="tile px-5 py-4">
       <div className="flex items-start gap-3">
         {s.scheduled_today ? (
           <Checkbox
@@ -165,7 +165,7 @@ function HabitCard({ habit: h, onEdit }: { habit: HabitOverview; onEdit: () => v
         {week.map((d, i) => (
           <div key={d.day} className="flex flex-col items-center gap-1 text-[11px] text-muted-foreground">
             {LETTERS[i]}
-            <span className={cn("block size-[22px] rounded-md", STATE_CLASS[d.state])} title={`${formatDay(d.day, { weekday: "short", day: "numeric", month: "short" })}: ${STATE_LABEL[d.state]}`} />
+            <span className={cn("block size-[22px] rounded-[6px]", STATE_CLASS[d.state])} title={`${formatDay(d.day, { weekday: "short", day: "numeric", month: "short" })}: ${STATE_LABEL[d.state]}`} />
           </div>
         ))}
         <div className="ml-3 flex flex-1 items-center gap-2 pb-1.5">

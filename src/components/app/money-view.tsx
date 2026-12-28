@@ -29,9 +29,9 @@ export function MoneyView() {
     .sort((a, b) => a.date.localeCompare(b.date));
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-[26px] font-medium tracking-tight">Money</h1>
+        <h1 className="text-[28px] font-medium tracking-tight">Money</h1>
         <div className="ml-auto flex items-center gap-1 text-[14px]">
           <button type="button" aria-label="Previous month" className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground" onClick={() => setMonth(shiftMonth(month, -1))}>
             <ChevronLeft className="size-4" />
@@ -49,24 +49,24 @@ export function MoneyView() {
           <p className="text-sm text-muted-foreground">Couldn&rsquo;t load money data. {error}.</p>
         </div>
       ) : loading && !data ? (
-        <div className="h-40 animate-pulse rounded-lg bg-muted" />
+        <div className="h-40 animate-pulse rounded-[1.25rem] bg-card/60" />
       ) : data ? (
         <>
           {alert && (
-            <div role="status" className="flex items-start gap-2 rounded-lg bg-amber-100 px-3 py-2 text-[13.5px] text-amber-900 dark:bg-amber-400/15 dark:text-amber-200">
+            <div role="status" className="flex items-start gap-2 rounded-[1.25rem] bg-amber-100 px-5 py-3 text-[13.5px] text-amber-900 dark:bg-amber-400/15 dark:text-amber-200">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" />
               <span>{alert}</span>
             </div>
           )}
 
-          <dl className="motion-fade grid grid-cols-3 gap-2.5">
+          <dl className="motion-fade grid grid-cols-3 gap-3">
             <Figure label="Income" value={data.income} />
             <Figure label="Spent" value={data.expense} />
             <Figure label="Left" value={data.net} className={data.net < 0 ? "text-destructive" : "text-positive"} />
           </dl>
 
-          <section aria-label="Budgets">
-            <h2 className="mb-2 text-xs text-muted-foreground">Budgets</h2>
+          <section className="tile px-5 py-4" aria-label="Budgets">
+            <h2 className="mb-3 text-[16px] font-medium">Budgets</h2>
             {rows.length === 0 ? (
               <p className="text-sm text-muted-foreground">No budgets set for this month. Set them in the money app.</p>
             ) : (
@@ -90,8 +90,8 @@ export function MoneyView() {
           </section>
 
           {unbudgeted.length > 0 && (
-            <section aria-label="Spending without a budget">
-              <h2 className="mb-1 text-xs text-muted-foreground">Spending without a budget</h2>
+            <section className="tile px-5 py-4" aria-label="Spending without a budget">
+              <h2 className="mb-1 text-[16px] font-medium">Spending without a budget</h2>
               {unbudgeted.map((c) => (
                 <div key={c.id} className="flex items-baseline gap-2 border-t py-2.5 text-[14.5px]">
                   <span>{c.name}</span>
@@ -101,8 +101,8 @@ export function MoneyView() {
             </section>
           )}
 
-          <section aria-label="Bills coming up">
-            <h2 className="mb-1 text-xs text-muted-foreground">Bills coming up</h2>
+          <section className="tile px-5 py-4" aria-label="Bills coming up">
+            <h2 className="mb-1 text-[16px] font-medium">Bills coming up</h2>
             {bills.length === 0 ? (
               <p className="border-t py-3 text-sm text-muted-foreground">No bills due {month === thisMonth ? "for the rest of this month" : "this month"}.</p>
             ) : (
@@ -128,7 +128,7 @@ export function MoneyView() {
 
 function Figure({ label, value, className }: { label: string; value: number; className?: string }) {
   return (
-    <div className="min-w-0 rounded-lg bg-muted/50 px-3 py-2.5">
+    <div className="min-w-0 tile px-5 py-3.5">
       <dt className="text-[12.5px] text-muted-foreground">{label}</dt>
       <dd className={cn("truncate text-[20px] font-medium tracking-tight tabular-nums", className)}>{formatBaht(value)}</dd>
     </div>

@@ -26,7 +26,7 @@ export function SearchButton({ onClick, className }: { onClick: () => void; clas
       onClick={onClick}
       aria-label="Search"
       className={cn(
-        "flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-[13.5px] text-muted-foreground transition-colors hover:text-foreground",
+        "flex items-center gap-2 rounded-lg bg-card px-2.5 py-1.5 text-[13.5px] text-muted-foreground transition-colors hover:text-foreground",
         className,
       )}
     >

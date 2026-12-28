@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Anuphan, Geist_Mono, Hanken_Grotesk } from "next/font/google";
+import { Anuphan, Geist_Mono, Outfit } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
@@ -9,7 +9,7 @@ const anuphan = Anuphan({
   subsets: ["thai", "latin"],
   weight: ["300", "400", "500", "600"],
 });
-const hanken = Hanken_Grotesk({ variable: "--font-hanken", subsets: ["latin"], weight: ["400", "500", "600"] });
+const outfit = Outfit({ variable: "--font-outfit", subsets: ["latin"], weight: ["400", "500", "600"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
@@ -22,8 +22,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F7F6F2" },
-    { media: "(prefers-color-scheme: dark)", color: "#0F1012" },
+    { media: "(prefers-color-scheme: light)", color: "#E3E4E6" },
+    { media: "(prefers-color-scheme: dark)", color: "#0C0D0F" },
   ],
 };
 
@@ -32,7 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${hanken.variable} ${anuphan.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${outfit.variable} ${anuphan.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-background">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>

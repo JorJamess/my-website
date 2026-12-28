@@ -45,7 +45,7 @@ export function ApprovalsView() {
     <div className="space-y-5">
       <div>
         <div className="flex items-center gap-2">
-          <h1 className="text-[26px] font-medium tracking-tight">Approvals</h1>
+          <h1 className="text-[28px] font-medium tracking-tight">Approvals</h1>
           {pending.length > 0 && <span className="rounded-full bg-brand-soft px-2 py-0.5 text-xs">{pending.length} waiting</span>}
         </div>
         <p className="mt-1 text-[14px] text-muted-foreground">Claude asked to make these changes. Nothing happens until you say yes. Requests expire after 7 days.</p>
@@ -53,7 +53,7 @@ export function ApprovalsView() {
 
       {error && <p className="text-sm text-destructive">{error}</p>}
       {loading && !data ? (
-        <div className="h-24 animate-pulse rounded-lg bg-muted" />
+        <div className="h-24 animate-pulse rounded-[1.25rem] bg-card/60" />
       ) : pending.length === 0 ? (
         <div className="group/pupu flex items-center gap-3 py-4">
           <Pupu size={56} pose="happy" />
@@ -64,7 +64,7 @@ export function ApprovalsView() {
           {pending.map((p) => {
             const Icon = ICON[p.risk];
             return (
-              <li key={p.id} className="rounded-lg border bg-card p-3.5">
+              <li key={p.id} className="tile px-5 py-4">
                 <div className="flex items-start gap-2">
                   <Icon className={cn("mt-0.5 size-4 shrink-0", p.risk === "delete" ? "text-destructive" : "text-muted-foreground")} strokeWidth={1.8} />
                   <p className="min-w-0 flex-1 text-[15px] font-medium break-words">{p.summary}</p>

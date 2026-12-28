@@ -23,8 +23,8 @@ export function HabitsToday({ habits }: { habits: HabitToday[] }) {
   }
 
   return (
-    <div>
-      <h2 className="mb-3.5 flex items-center text-[13px] font-medium text-muted-foreground">
+    <div className="tile px-5 py-4">
+      <h2 className="mb-3 flex items-center text-[16px] font-medium [&>a]:text-[13px] [&>a]:text-muted-foreground [&>span]:text-[13px] [&>span]:text-muted-foreground">
         Habits <span className="ml-1.5 tabular-nums">· {done} of {habits.length}</span>
         <Link href="/app/habits" className="ml-auto font-normal hover:text-brand">
           See all

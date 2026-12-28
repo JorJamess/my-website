@@ -69,7 +69,7 @@ export function NoteLinkPicker({ open, onOpenChange, noteId, linked, onLinked }:
         </div>
         <div className="max-h-[55dvh] overflow-y-auto p-1.5">
           {results === null ? (
-            <div className="m-2 h-10 animate-pulse rounded-lg bg-muted" />
+            <div className="m-2 h-10 animate-pulse rounded-[1.25rem] bg-card/60" />
           ) : results.length === 0 ? (
             <p className="px-3 py-6 text-center text-sm text-muted-foreground">Nothing found.</p>
           ) : (

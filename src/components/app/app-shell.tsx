@@ -102,17 +102,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh">
       {/* Sidebar (desktop) */}
-      <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col overflow-y-auto border-r px-4 py-6 md:flex">
+      <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col overflow-y-auto py-6 pr-1 pl-4 md:flex">
         <Link href="/app" className="group/pupu mb-6 flex items-center gap-2 px-1.5 text-[15px] font-semibold tracking-tight">
           <Pupu size={30} />
           {SITE_NAME}
         </Link>
         <SearchButton onClick={() => setSearchOpen(true)} className="mb-3" />
         <nav ref={navRef} className="relative flex flex-col gap-0.5">
-          <div ref={hlRef} aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-9 rounded-lg bg-gradient-to-r from-brand-soft to-brand-soft/20 opacity-0 transition-[transform,height,opacity] duration-300 ease-[cubic-bezier(0.3,0.9,0.3,1)]" />
+          <div ref={hlRef} aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-9 rounded-lg bg-card opacity-0 transition-[transform,height,opacity] duration-300 ease-[cubic-bezier(0.3,0.9,0.3,1)]" />
           {GROUPS.map((g, gi) => (
             <div key={g.title} className="flex flex-col gap-0.5">
-              <p className={cn("px-2.5 pb-1 text-[10.5px] font-medium tracking-[0.09em] text-muted-foreground/70 uppercase", gi === 0 ? "pt-0" : "pt-3")}>{g.title}</p>
+              <p className={cn("px-2.5 pb-1 text-[10.5px] font-medium tracking-[0.09em] text-muted-foreground uppercase", gi === 0 ? "pt-0" : "pt-3")}>{g.title}</p>
               {g.hrefs.map((h) => NAV.find((n) => n.href === h)!).map(({ href, label, icon: Icon }) => (
                 <Link
                   key={href}
@@ -125,7 +125,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 >
                   <Icon className="size-[17px]" strokeWidth={1.7} />
                   {label}
-                  {badge(href) > 0 && <span className="ml-auto rounded-full bg-brand px-1.5 text-[11px] text-white">{badge(href)}</span>}
+                  {badge(href) > 0 && <span className="ml-auto rounded-full bg-brand px-1.5 text-[11px] text-brand-foreground">{badge(href)}</span>}
                 </Link>
               ))}
             </div>
@@ -143,7 +143,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top bar (mobile) */}
-        <header className="sticky top-0 z-30 flex h-12 items-center justify-between border-b bg-background/85 px-4 backdrop-blur md:hidden">
+        <header className="sticky top-0 z-30 flex h-12 items-center justify-between bg-background/85 px-4 backdrop-blur md:hidden">
           <Link href="/app" className="group/pupu flex items-center gap-1.5 text-[15px] font-semibold tracking-tight">
             <Pupu size={26} />
             {SITE_NAME}
@@ -165,7 +165,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </main>
 
         {/* Bottom nav (mobile): the five everyday pages, the rest under "More" */}
-        <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+        <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
           {NAV.slice(0, 5).map(({ href, label, icon: Icon }) => (
             <Link
               key={href}
@@ -202,7 +202,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 >
                   <Icon className="size-[17px]" strokeWidth={1.7} />
                   {label}
-                  {badge(href) > 0 && <span className="ml-auto rounded-full bg-brand px-1.5 text-[11px] text-white">{badge(href)}</span>}
+                  {badge(href) > 0 && <span className="ml-auto rounded-full bg-brand px-1.5 text-[11px] text-brand-foreground">{badge(href)}</span>}
                 </Link>
               ))}
             </PopoverContent>
@@ -232,7 +232,7 @@ function TopBar({ pathname }: { pathname: string }) {
           </>
         )}
       </div>
-      <div className="flex items-center gap-2 rounded-lg border px-2.5 py-1 text-[12.5px] text-muted-foreground tabular-nums">
+      <div className="flex items-center gap-2 rounded-lg bg-card px-2.5 py-1 text-[12.5px] text-muted-foreground tabular-nums">
         <span className="relative flex size-1.5">
           <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500/60" />
           <span className="relative inline-flex size-1.5 rounded-full bg-emerald-500" />
@@ -245,7 +245,7 @@ function TopBar({ pathname }: { pathname: string }) {
 
 function SettingsLink({ active }: { active: boolean }) {
   return (
-    <Button variant="ghost" size="icon-sm" asChild className={cn(active && "bg-brand-soft text-foreground")}>
+    <Button variant="ghost" size="icon-sm" asChild className={cn(active && "bg-card text-foreground")}>
       <Link href="/app/settings" aria-label="Settings" title="Settings" aria-current={active ? "page" : undefined}>
         <Settings />
       </Link>

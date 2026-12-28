@@ -45,9 +45,9 @@ export function InsightsView() {
 
   return (
     <div className="mx-auto max-w-[820px]">
-      <header className="flex flex-wrap items-end gap-x-4 gap-y-3 border-b pb-6">
+      <header className="flex flex-wrap items-end gap-x-4 gap-y-3 pb-2">
         <div>
-          <h1 className="text-[28px] font-semibold tracking-tight">Insights</h1>
+          <h1 className="text-[28px] font-medium tracking-tight">Insights</h1>
           <p className="mt-1 text-[15px] text-muted-foreground">Plain counts from your tasks, habits and goals. No score, just what happened.</p>
         </div>
         <div className="ml-auto flex items-center gap-2">
@@ -58,7 +58,7 @@ export function InsightsView() {
                 role="tab"
                 aria-selected={range === r}
                 onClick={() => (setRange(r), setOffset(0))}
-                className={cn("rounded-md px-3 py-1 text-[13.5px] capitalize transition-colors", range === r ? "bg-card font-medium shadow-sm" : "text-muted-foreground hover:text-foreground")}
+                className={cn("rounded-md px-3 py-1 text-[13.5px] capitalize transition-colors", range === r ? "bg-card font-medium shadow-sm dark:bg-input" : "text-muted-foreground hover:text-foreground")}
               >
                 {r}
               </button>
@@ -87,7 +87,7 @@ export function InsightsView() {
       {loading && !a ? (
         <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="h-24 animate-pulse rounded-lg bg-muted" />
+            <div key={i} className="h-24 animate-pulse rounded-[1.25rem] bg-card/60" />
           ))}
         </div>
       ) : a ? (
@@ -144,7 +144,7 @@ export function InsightsView() {
             note={`${a.goals.active} active${a.goals.completed ? ` · ${a.goals.completed} completed this ${unit}` : ""}`}
           >
             {a.goals.progress.length ? (
-              <ul>
+              <ul className="tile-list">
                 {a.goals.progress.map((g) => (
                   <li key={g.id} className="border-t py-3">
                     <div className="flex items-center gap-2">
@@ -175,7 +175,7 @@ export function InsightsView() {
 
 function Card({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="rounded-lg bg-muted px-3.5 py-3">
+    <div className="tile px-5 py-4">
       <p className="text-[12px] text-muted-foreground">{label}</p>
       <p className="mt-0.5 text-[22px] leading-tight font-medium tabular-nums">{value}</p>
       {sub && <p className="mt-0.5 text-[12px] text-muted-foreground">{sub}</p>}
@@ -185,9 +185,9 @@ function Card({ label, value, sub }: { label: string; value: string; sub?: strin
 
 function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
-    <section className="mt-9">
-      <h2 className="mb-3 flex flex-wrap items-baseline gap-x-3 border-b pb-2">
-        <span className="text-[17px] font-medium">{title}</span>
+    <section className="tile mt-3 px-5 py-4">
+      <h2 className="mb-3 flex flex-wrap items-baseline gap-x-3 pb-1">
+        <span className="text-[16px] font-medium">{title}</span>
         {note && <span className="text-[13px] text-muted-foreground tabular-nums">{note}</span>}
       </h2>
       {children}

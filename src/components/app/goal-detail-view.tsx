@@ -45,7 +45,7 @@ export function GoalDetailView({ id }: { id: string }) {
       <div className="mx-auto max-w-[760px]">
         <BackLink />
         {loading ? (
-          <div className="mt-6 h-40 animate-pulse rounded-lg bg-muted" />
+          <div className="mt-6 h-40 animate-pulse rounded-[1.25rem] bg-card/60" />
         ) : (
           <div className="group/pupu mt-8 flex items-center gap-3">
             <Pupu size={64} pose="oops" />
@@ -91,10 +91,10 @@ export function GoalDetailView({ id }: { id: string }) {
     <div className="mx-auto max-w-[760px]">
       <BackLink />
 
-      <header className="mt-4 flex items-start gap-3 border-b pb-5">
+      <header className="mt-4 flex items-start gap-3 pb-1">
         <GoalDot color={goal.color} className="mt-3" />
         <div className="min-w-0 flex-1">
-          <h1 className="text-[26px] leading-tight font-semibold tracking-tight">{goal.title}</h1>
+          <h1 className="text-[28px] leading-tight font-medium tracking-tight">{goal.title}</h1>
           <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-muted-foreground">
             <Chip>{HORIZON_LABEL[goal.horizon]}</Chip>
             {goal.category && <Chip>{goal.category.name}</Chip>}
@@ -121,7 +121,7 @@ export function GoalDetailView({ id }: { id: string }) {
         </div>
       </header>
 
-      <section className="mt-5 rounded-lg border bg-card px-4 py-4" aria-label="Progress">
+      <section className="tile mt-4 px-5 py-4" aria-label="Progress">
         <div className="flex items-end justify-between gap-4">
           <div>
             <p className="text-[12.5px] text-muted-foreground">Progress</p>
@@ -231,10 +231,10 @@ function BackLink() {
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <section className="mt-7">
-      <h2 className="mb-2 flex items-baseline text-[13px] font-medium text-muted-foreground">
+    <section className="tile mt-3 px-5 py-4">
+      <h2 className="mb-2 flex items-baseline text-[16px] font-medium">
         {title}
-        {hint && <span className="ml-1.5 font-normal tabular-nums">· {hint}</span>}
+        {hint && <span className="ml-1.5 text-[13px] font-normal text-muted-foreground tabular-nums">· {hint}</span>}
       </h2>
       {children}
     </section>

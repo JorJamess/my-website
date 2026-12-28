@@ -39,11 +39,11 @@ export function MessagesCard() {
   }
 
   return (
-    <div>
-      <h2 className="mb-3.5 flex items-center gap-2 text-[13px] font-medium text-muted-foreground">
+    <div className="tile px-5 py-4">
+      <h2 className="mb-3 flex items-center gap-2 text-[16px] font-medium">
         Messages
         {data.unread > 0 && (
-          <span className="rounded-full bg-brand px-1.5 py-px text-[11px] text-white tabular-nums">{data.unread} new</span>
+          <span className="rounded-full bg-brand px-1.5 py-px text-[11px] text-brand-foreground tabular-nums">{data.unread} new</span>
         )}
       </h2>
       <ul>

@@ -106,14 +106,14 @@ export function SearchView() {
 
   const total = res ? Object.values(res.counts).reduce((a, b) => a + b, 0) : 0;
   const show = (t: SearchType) => f.type === "all" || f.type === t;
-  const chip = (on: boolean) => cn("rounded-full px-3 py-1 text-[13px] transition-colors", on ? "bg-brand-soft font-medium text-foreground" : "border text-muted-foreground hover:bg-muted/60");
+  const chip = (on: boolean) => cn("rounded-full px-3 py-1 text-[13px] transition-colors", on ? "bg-primary font-medium text-primary-foreground" : "bg-card text-muted-foreground hover:text-foreground");
   const filtered = f.date !== "any" || f.status || f.folder || f.tag;
 
   const row = "flex w-full items-start gap-3 border-t px-1 py-2.5 text-left transition-colors hover:bg-muted/40";
 
   return (
     <div className="space-y-4">
-      <h1 className="text-[26px] font-medium tracking-tight">Search</h1>
+      <h1 className="text-[28px] font-medium tracking-tight">Search</h1>
 
       <div className="relative">
         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -168,7 +168,7 @@ export function SearchView() {
           <p>Type to search everything.</p>
         </div>
       ) : loading && !res ? (
-        <div className="h-24 animate-pulse rounded-lg bg-muted" />
+        <div className="h-24 animate-pulse rounded-[1.25rem] bg-card/60" />
       ) : res && total === 0 ? (
         <div className="group/pupu flex flex-col items-center py-12 text-center text-sm text-muted-foreground">
           <Pupu size={72} pose="search" className="mb-2" />
@@ -176,10 +176,10 @@ export function SearchView() {
         </div>
       ) : (
         res && (
-          <div className="space-y-5">
+          <div className="space-y-3">
             {show("notes") && res.notes.length > 0 && (
-              <section aria-label="Notes">
-                <h2 className="mb-1 text-xs text-muted-foreground">Notes</h2>
+              <section className="tile px-5 py-4" aria-label="Notes">
+                <h2 className="mb-1 text-[16px] font-medium">Notes</h2>
                 {res.notes.map((n) => (
                   // a full page load so the notes page re-reads ?id
                   <a key={n.id} href={`/app/notes?id=${n.id}`} className={row}>
@@ -196,8 +196,8 @@ export function SearchView() {
               </section>
             )}
             {show("tasks") && res.tasks.length > 0 && (
-              <section aria-label="Tasks">
-                <h2 className="mb-1 text-xs text-muted-foreground">Tasks</h2>
+              <section className="tile px-5 py-4" aria-label="Tasks">
+                <h2 className="mb-1 text-[16px] font-medium">Tasks</h2>
                 {res.tasks.map((t) => (
                   <Link key={t.id} href={`/app/todos?id=${t.id}`} className={row}>
                     <ListChecks className="mt-0.5 size-4 shrink-0 text-muted-foreground" strokeWidth={1.7} />
@@ -208,8 +208,8 @@ export function SearchView() {
               </section>
             )}
             {show("events") && res.events.length > 0 && (
-              <section aria-label="Events">
-                <h2 className="mb-1 text-xs text-muted-foreground">Events</h2>
+              <section className="tile px-5 py-4" aria-label="Events">
+                <h2 className="mb-1 text-[16px] font-medium">Events</h2>
                 {res.events.map((e) => (
                   <button key={e.id} type="button" className={row} onClick={() => setEvent(e)}>
                     <CalendarDays className="mt-0.5 size-4 shrink-0 text-muted-foreground" strokeWidth={1.7} />
@@ -220,8 +220,8 @@ export function SearchView() {
               </section>
             )}
             {show("goals") && res.goals.length > 0 && (
-              <section aria-label="Goals">
-                <h2 className="mb-1 text-xs text-muted-foreground">Goals</h2>
+              <section className="tile px-5 py-4" aria-label="Goals">
+                <h2 className="mb-1 text-[16px] font-medium">Goals</h2>
                 {res.goals.map((g) => (
                   <Link key={g.id} href={`/app/goals/${g.id}`} className={row}>
                     <Target className="mt-0.5 size-4 shrink-0 text-muted-foreground" strokeWidth={1.7} />
@@ -232,8 +232,8 @@ export function SearchView() {
               </section>
             )}
             {show("habits") && res.habits.length > 0 && (
-              <section aria-label="Habits">
-                <h2 className="mb-1 text-xs text-muted-foreground">Habits</h2>
+              <section className="tile px-5 py-4" aria-label="Habits">
+                <h2 className="mb-1 text-[16px] font-medium">Habits</h2>
                 {res.habits.map((h) => (
                   <Link key={h.id} href={`/app/habits?id=${h.id}`} className={row}>
                     <Sprout className="mt-0.5 size-4 shrink-0 text-muted-foreground" strokeWidth={1.7} />

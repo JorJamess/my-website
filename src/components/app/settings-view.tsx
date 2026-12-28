@@ -25,8 +25,8 @@ const size = (bytes: number) => (bytes < 1024 ? `${bytes} B` : `${(bytes / 1024)
 
 export function SettingsView() {
   return (
-    <div className="max-w-2xl space-y-12">
-      <h1 className="text-[26px] font-medium tracking-tight">Settings</h1>
+    <div className="max-w-2xl space-y-3">
+      <h1 className="text-[28px] font-medium tracking-tight">Settings</h1>
       <Backups />
       <Security />
       <InstallApp />
@@ -37,7 +37,7 @@ export function SettingsView() {
 
 function Section({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
   return (
-    <section>
+    <section className="tile px-5 py-5">
       <h2 className="text-[17px] font-medium">{title}</h2>
       <p className="mt-1 text-[14.5px] text-muted-foreground">{description}</p>
       <div className="mt-4">{children}</div>
@@ -279,7 +279,7 @@ function MeetPupu() {
         {PUPU_POSES.map((pose) => (
           <li
             key={pose}
-            className="group/pupu flex flex-col items-center gap-1.5 rounded-[14px] border bg-card px-3 pt-4 pb-3 transition-transform duration-200 hover:-translate-y-0.5"
+            className="group/pupu flex flex-col items-center gap-1.5 rounded-xl bg-muted px-3 pt-4 pb-3 transition-transform duration-200 hover:-translate-y-0.5"
           >
             <Pupu pose={pose} size={88} day={pose === "happy" ? new Date().getDate() : undefined} />
             <span className="text-[13px] text-muted-foreground">{PUPU_POSE_LABELS[pose]}</span>

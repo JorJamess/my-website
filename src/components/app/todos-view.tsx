@@ -113,9 +113,9 @@ export function TodosView() {
 
   return (
     <div className={cn("mx-auto", layout === "board" ? "max-w-[1040px]" : "max-w-[760px]")}>
-      <header className="flex items-end gap-4 border-b pb-6">
+      <header className="flex items-end gap-4 pb-2">
         <div>
-          <h1 className="text-[28px] font-semibold tracking-tight">To do</h1>
+          <h1 className="text-[28px] font-medium tracking-tight">To do</h1>
           <p className="mt-1 text-[15px] text-muted-foreground">
             Tasks without a fixed time. Ask Claude &ldquo;what should I do first today?&rdquo; and it reads this list.
           </p>
@@ -143,7 +143,7 @@ export function TodosView() {
               onClick={() => chooseLayout(id)}
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-[13.5px] transition-colors",
-                layout === id ? "bg-card font-medium shadow-sm" : "text-muted-foreground hover:text-foreground",
+                layout === id ? "bg-card font-medium shadow-sm dark:bg-input" : "text-muted-foreground hover:text-foreground",
               )}
             >
               <Icon className="size-3.5" />
@@ -161,7 +161,7 @@ export function TodosView() {
               onClick={() => setView(v.id)}
               className={cn(
                 "rounded-md px-3 py-1 text-[13.5px] transition-colors",
-                view === v.id ? "bg-card font-medium shadow-sm" : "text-muted-foreground hover:text-foreground",
+                view === v.id ? "bg-card font-medium shadow-sm dark:bg-input" : "text-muted-foreground hover:text-foreground",
               )}
             >
               {v.label}
@@ -199,13 +199,13 @@ export function TodosView() {
       {loading && !data ? (
         <div className="space-y-3">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-10 animate-pulse rounded-lg bg-muted" />
+            <div key={i} className="h-10 animate-pulse rounded-[1.25rem] bg-card/60" />
           ))}
         </div>
       ) : layout === "board" ? (
         <TodoBoard todos={boardTops} subsOf={subsOf} onOpen={(x) => setDialog({ open: true, id: x.id })} onMove={move} />
       ) : tops.length ? (
-        <ul className="border-b">
+        <ul className="tile tile-list px-5 py-1.5">
           {tops.map((t) => (
             <TodoItem key={t.id} todo={t} subtasks={subsOf.get(t.id) ?? []} onOpen={(x) => setDialog({ open: true, id: x.id })} />
           ))}

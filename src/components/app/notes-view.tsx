@@ -108,13 +108,13 @@ export function NotesView() {
   const chip = (active: boolean) =>
     cn(
       "inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13.5px] transition-colors duration-200",
-      active ? "bg-brand-soft font-medium text-foreground" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+      active ? "bg-card font-medium text-foreground" : "text-muted-foreground hover:bg-card/60 hover:text-foreground",
     );
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-[26px] font-medium tracking-tight">Notes</h1>
+        <h1 className="text-[28px] font-medium tracking-tight">Notes</h1>
         <Button className="px-4" onClick={() => open("new")}>
           <Plus /> New note
         </Button>
@@ -190,8 +190,8 @@ export function NotesView() {
               #{scope.tag} <X className="size-3" />
             </button>
           )}
-          <div className="space-y-1">
-            {loading && !notes && <div className="h-16 animate-pulse rounded-lg bg-muted" />}
+          <div className="tile space-y-1 p-2">
+            {loading && !notes && <div className="h-16 animate-pulse rounded-[1.25rem] bg-card/60" />}
             {notes?.length === 0 && (
               <div className="group/pupu flex flex-col items-center py-8 text-center text-sm text-muted-foreground">
                 <Pupu size={56} pose={debounced ? "search" : "sleepy"} className="mb-2" />
@@ -203,7 +203,7 @@ export function NotesView() {
                 key={n.id}
                 type="button"
                 onClick={() => open(n.id)}
-                className={cn("block w-full rounded-lg px-3 py-2.5 text-left transition-colors duration-200 hover:bg-muted/60", selectedId === n.id && "bg-muted")}
+                className={cn("block w-full rounded-xl px-3 py-2.5 text-left transition-colors duration-200 hover:bg-muted/60", selectedId === n.id && "bg-muted")}
               >
                 <span className="flex items-center gap-1.5">
                   {n.pinned && <Pin className="size-3 shrink-0 text-muted-foreground" />}
@@ -509,7 +509,7 @@ function NoteEditor({ note, folderNames, onCreated, onClose }: { note: Note | nu
               role="tab"
               aria-selected={mode === m}
               onClick={() => setMode(m)}
-              className={cn("rounded-md px-2.5 py-1 capitalize transition-colors", mode === m ? "bg-card font-medium shadow-sm" : "text-muted-foreground")}
+              className={cn("rounded-md px-2.5 py-1 capitalize transition-colors", mode === m ? "bg-card font-medium shadow-sm dark:bg-input" : "text-muted-foreground")}
             >
               {m}
             </button>

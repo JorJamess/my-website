@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 const fail = (err: unknown, fallback: string) => toast.error(err instanceof Error ? err.message : fallback);
 
 export const PRIORITY_LABEL = ["No priority", "Low", "Medium", "High"] as const;
-export const PRIORITY_TEXT = ["", "text-muted-foreground", "text-amber-700 dark:text-amber-400", "text-brand"] as const;
+export const PRIORITY_TEXT = ["", "text-muted-foreground", "text-amber-700 dark:text-amber-400", "text-orange-700 dark:text-orange-400"] as const;
 
 export function dueLabel(due: string, today: string) {
   if (due === today) return "Today";

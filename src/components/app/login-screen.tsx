@@ -33,7 +33,7 @@ export function LoginScreen({ onSuccess }: { onSuccess: () => void }) {
         <div className="group/pupu w-fit">
           <Pupu pose="wave" size={80} className="motion-rise mb-4 -ml-2" title="Pupu waving hello" />
         </div>
-        <h1 className="text-[28px] font-semibold tracking-tight">
+        <h1 className="text-[28px] font-medium tracking-tight">
           jameswebpupu<span className="text-brand">.</span>
         </h1>
         <p className="mt-1 text-[15px] text-muted-foreground">Calendar, notes and money in one place.</p>

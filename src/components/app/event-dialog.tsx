@@ -263,7 +263,7 @@ function EventForm({
                   onClick={() => changeScope(o.id)}
                   className={cn(
                     "flex-1 rounded-md px-3 py-1.5 text-[13.5px] transition-colors",
-                    scope === o.id ? "bg-card font-medium shadow-sm" : "text-muted-foreground hover:text-foreground",
+                    scope === o.id ? "bg-card font-medium shadow-sm dark:bg-input" : "text-muted-foreground hover:text-foreground",
                   )}
                 >
                   {o.label}
@@ -384,7 +384,7 @@ function EventForm({
                     }
                     className={cn(
                       "h-8 min-w-11 rounded-full border px-3 text-[13px] transition-colors",
-                      on ? "border-brand bg-brand text-white" : "text-muted-foreground hover:text-foreground",
+                      on ? "border-brand bg-brand text-brand-foreground" : "text-muted-foreground hover:text-foreground",
                     )}
                   >
                     {WEEKDAY_SHORT[d]}

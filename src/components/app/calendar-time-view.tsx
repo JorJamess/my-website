@@ -57,7 +57,7 @@ export function CalendarTimeView({ days, today, events, items, onOpenEvent, onNe
 
   return (
     <div
-      className="overflow-hidden rounded-lg border bg-card"
+      className="overflow-hidden rounded-[1.25rem] bg-card"
       onTouchStart={(e) => (touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY })}
       onTouchEnd={(e) => {
         const s = touch.current;
@@ -119,7 +119,7 @@ export function CalendarTimeView({ days, today, events, items, onOpenEvent, onNe
                     key={t.id}
                     className={cn(
                       "flex min-w-0 items-center gap-1 rounded border border-dashed px-1 py-0.5 text-[11.5px] leading-tight",
-                      t.priority >= 3 ? "border-brand/60 text-brand" : "text-muted-foreground",
+                      t.priority >= 3 ? "border-orange-500/60 text-orange-700 dark:text-orange-400" : "text-muted-foreground",
                       t.done && "opacity-60",
                     )}
                   >

@@ -92,7 +92,7 @@ export function ConnectView() {
   return (
     <div className="max-w-3xl space-y-6">
       <div>
-        <h1 className="text-[26px] font-medium tracking-tight">Claude</h1>
+        <h1 className="text-[28px] font-medium tracking-tight">Claude</h1>
         <p className="text-sm text-muted-foreground">
           Connect Claude over MCP so it can read your schedule, add events and write notes for you.
         </p>

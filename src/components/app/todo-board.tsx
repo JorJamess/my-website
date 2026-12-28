@@ -58,7 +58,7 @@ export function TodoBoard({
               setDragging(null);
               if (t && t.status !== col.id) onMove(t, col.id);
             }}
-            className={cn("min-h-40 rounded-lg bg-muted/60 p-2.5 transition-colors", over === col.id && "bg-muted ring-2 ring-foreground/20")}
+            className={cn("min-h-40 rounded-[1.25rem] bg-muted p-2.5 transition-colors", over === col.id && "bg-muted ring-2 ring-foreground/20")}
           >
             <h3 className="mb-2.5 flex items-center justify-between px-1 text-[13px] font-medium">
               {col.label}
@@ -78,7 +78,7 @@ export function TodoBoard({
                       setDragging(t.id);
                     }}
                     onDragEnd={() => (setDragging(null), setOver(null))}
-                    className={cn("group cursor-grab rounded-lg border bg-card p-3 shadow-[0_1px_0_rgba(0,0,0,0.03)] active:cursor-grabbing", dragging === t.id && "opacity-40")}
+                    className={cn("group cursor-grab rounded-xl bg-card p-3 shadow-[0_1px_2px_rgba(0,0,0,0.06)] active:cursor-grabbing", dragging === t.id && "opacity-40")}
                   >
                     <div className="flex items-start gap-2">
                     <button type="button" onClick={() => onOpen(t)} className="block min-w-0 flex-1 text-left">

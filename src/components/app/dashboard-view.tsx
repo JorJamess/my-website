@@ -74,7 +74,7 @@ export function DashboardView() {
       </header>
 
       {!!waiting && (
-        <Link href="/app/approvals" className="mb-3 flex items-center gap-2 rounded-lg border bg-brand-soft px-4 py-2.5 text-[14px] transition-colors hover:bg-brand-soft/70">
+        <Link href="/app/approvals" className="mb-3 flex items-center gap-2 rounded-[1.25rem] bg-brand-soft px-5 py-2.5 text-[14px] transition-colors hover:bg-brand-soft/70">
           <ShieldCheck className="size-4 shrink-0" strokeWidth={1.8} />
           <span>
             Claude is waiting for your OK on {waiting} change{waiting === 1 ? "" : "s"}.
@@ -85,7 +85,7 @@ export function DashboardView() {
 
       {error && <p className="mb-4 text-sm text-destructive">{error}</p>}
 
-      <section className="group/pupu flex items-center gap-4 rounded-lg border bg-card px-4 py-3.5" aria-label="Today's progress">
+      <section className="group/pupu flex items-center gap-4 tile px-5 py-4" aria-label="Today's progress">
         <Pupu
           size={48}
           day={Number(today.slice(8))}
@@ -133,8 +133,8 @@ export function DashboardView() {
 
       {data && attentionCount > 0 && <NeedsAttention data={data} today={today} onOpenEvent={openEvent} />}
 
-      <div className="mt-9 grid gap-12 lg:grid-cols-[1.35fr_1fr] lg:gap-14">
-        <div className="min-w-0">
+      <div className="mt-3 grid gap-3 lg:grid-cols-[1.35fr_1fr]">
+        <div className="tile min-w-0 px-5 py-4">
           <SectionLabel>Today</SectionLabel>
           {loading && !data ? (
             <Skeleton />
@@ -187,10 +187,10 @@ export function DashboardView() {
           )}
         </div>
 
-        <div className="min-w-0 space-y-8">
+        <div className="min-w-0 space-y-3">
           {data?.habitsToday.length ? <HabitsToday habits={data.habitsToday} /> : null}
           {data?.goalsActive.length ? <GoalsToday goals={data.goalsActive} /> : null}
-          <div>
+          <div className="tile px-5 py-4">
             <SectionLabel>
               Tasks <span className="ml-1.5 font-normal">· due today and high priority</span>
               <Link href="/app/todos" className="ml-auto font-normal hover:text-brand">
@@ -283,7 +283,7 @@ function NeedsAttention({ data, today, onOpenEvent }: { data: Summary; today: st
   ];
   const shown = all ? items : items.slice(0, 3);
   return (
-    <section className="mt-3 rounded-lg border border-destructive/25 bg-destructive/5 px-4 py-3" aria-label="Needs attention">
+    <section className="mt-3 tile px-5 py-4" aria-label="Needs attention">
       <h2 className="mb-1 text-[13.5px] font-medium text-destructive">Needs attention · {items.length}</h2>
       <ul>
         {shown.map((i) => (
@@ -322,8 +322,8 @@ function MoreRow({ today, recentNotes }: { today: string; recentNotes: Summary["
   ];
 
   return (
-    <section className="mt-12 border-t pt-6" aria-label="More">
-      <div className={cn("grid gap-2.5", hasMessages ? "grid-cols-3" : "grid-cols-2")}>
+    <section className="mt-3" aria-label="More">
+      <div className={cn("grid gap-3", hasMessages ? "grid-cols-3" : "grid-cols-2")}>
         {tiles.map((t) => (
           <button
             key={t.key}
@@ -331,7 +331,7 @@ function MoreRow({ today, recentNotes }: { today: string; recentNotes: Summary["
             aria-expanded={open === t.key}
             onClick={() => setOpen((o) => (o === t.key ? null : t.key))}
             className={cn(
-              "rounded-lg border bg-card px-3 py-2.5 text-left transition-colors hover:border-input",
+              "tile border border-transparent px-5 py-3.5 text-left transition-colors hover:border-input",
               open === t.key && "border-foreground/40",
             )}
           >
@@ -345,19 +345,19 @@ function MoreRow({ today, recentNotes }: { today: string; recentNotes: Summary["
       </div>
 
       {open === "money" && (
-        <div className="motion-fade mt-4">
+        <div className="motion-fade mt-3">
           <MoneyCard />
         </div>
       )}
       {open === "messages" && hasMessages && (
-        <div className="motion-fade mt-4">
+        <div className="motion-fade mt-3">
           <MessagesCard />
         </div>
       )}
       {open === "note" && (
-        <div className="motion-fade mt-4 grid gap-8 md:grid-cols-2">
+        <div className="motion-fade mt-3 grid items-start gap-3 md:grid-cols-2">
           <QuickNote today={today} />
-          <div>
+          <div className="tile px-5 py-4">
             <SectionLabel>
               Recent notes
               <Link href="/app/notes" className="ml-auto font-normal hover:text-brand">
@@ -413,7 +413,7 @@ function TimelineItem({
     <li className="relative flex items-start gap-3 pb-5 last:pb-1">
       <span
         aria-hidden
-        className="motion-pop absolute top-[7px] -left-[22px] size-[9px] rounded-full ring-[3px] ring-background"
+        className="motion-pop absolute top-[7px] -left-[22px] size-[9px] rounded-full ring-[3px] ring-card"
         style={{ background: COLOR_HEX[event.color], ...delay }}
       />
       <button type="button" onClick={() => onOpen(event)} className="motion-rise min-w-0 flex-1 text-left" style={delay}>
@@ -466,13 +466,13 @@ function QuickNote({ today }: { today: string }) {
   }
 
   return (
-    <div className="group/pupu relative rounded-[14px] border bg-card px-4 pt-3 pb-2.5">
+    <div className="group/pupu relative tile px-5 pt-4 pb-3">
       <Pupu pose="write" size={44} className="pointer-events-none absolute -top-7 right-3" />
       <Textarea
         aria-label="Quick note"
         placeholder="Write something down…"
         rows={3}
-        className="min-h-[72px] resize-none border-0 bg-transparent p-0 text-[15px] shadow-none focus-visible:ring-0 dark:bg-transparent"
+        className="min-h-[72px] resize-none border-0 bg-card p-0 text-[15px] shadow-none focus-visible:ring-0 dark:bg-transparent"
         value={content}
         onChange={(e) => setContent(e.target.value)}
         onKeyDown={(e) => {
@@ -494,7 +494,7 @@ function QuickNote({ today }: { today: string }) {
 }
 
 function SectionLabel({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <h2 className={cn("mb-3.5 flex items-center text-[13px] font-medium text-muted-foreground", className)}>{children}</h2>;
+  return <h2 className={cn("mb-3 flex items-center text-[16px] font-medium [&>a]:text-[13px] [&>a]:text-muted-foreground [&>span]:text-[13px] [&>span]:text-muted-foreground", className)}>{children}</h2>;
 }
 
 function Empty({ children }: { children: React.ReactNode }) {
@@ -505,7 +505,7 @@ function Skeleton() {
   return (
     <div className="space-y-4">
       {[0, 1].map((i) => (
-        <div key={i} className="h-11 animate-pulse rounded-lg bg-muted" />
+        <div key={i} className="h-11 animate-pulse rounded-[1.25rem] bg-card/60" />
       ))}
     </div>
   );

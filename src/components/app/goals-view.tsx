@@ -38,9 +38,9 @@ export function GoalsView() {
 
   return (
     <div className="mx-auto max-w-[760px]">
-      <header className="flex items-end gap-4 border-b pb-6">
+      <header className="flex items-end gap-4 pb-2">
         <div>
-          <h1 className="text-[28px] font-semibold tracking-tight">Goals</h1>
+          <h1 className="text-[28px] font-medium tracking-tight">Goals</h1>
           <p className="mt-1 text-[15px] text-muted-foreground">Big things you&rsquo;re working toward. Link tasks, habits, events and notes to see progress.</p>
         </div>
         <Button className="ml-auto h-9 shrink-0 px-4" onClick={() => setDialog(true)}>
@@ -55,7 +55,7 @@ export function GoalsView() {
             role="tab"
             aria-selected={view === v.id}
             onClick={() => setView(v.id)}
-            className={cn("rounded-md px-3 py-1 text-[13.5px] transition-colors", view === v.id ? "bg-card font-medium shadow-sm" : "text-muted-foreground hover:text-foreground")}
+            className={cn("rounded-md px-3 py-1 text-[13.5px] transition-colors", view === v.id ? "bg-card font-medium shadow-sm dark:bg-input" : "text-muted-foreground hover:text-foreground")}
           >
             {v.label}
             {v.id !== "all" && <span className="ml-1.5 text-[12px] text-muted-foreground tabular-nums">{v.id === "done" ? count("done") + count("cancelled") : count(v.id)}</span>}
@@ -68,14 +68,14 @@ export function GoalsView() {
       {loading && !data ? (
         <div className="mt-5 space-y-3">
           {[0, 1].map((i) => (
-            <div key={i} className="h-32 animate-pulse rounded-lg bg-muted" />
+            <div key={i} className="h-32 animate-pulse rounded-[1.25rem] bg-card/60" />
           ))}
         </div>
       ) : shown.length ? (
         <ul className="mt-5 space-y-3">
           {shown.map((g) => (
             <li key={g.id}>
-              <Link href={`/app/goals/${g.id}`} className="block rounded-lg border bg-card px-4 py-3.5 transition-colors hover:border-input">
+              <Link href={`/app/goals/${g.id}`} className="tile block border border-transparent px-5 py-4 transition-colors hover:border-input">
                 <div className="flex items-start gap-2.5">
                   <GoalDot color={g.color} className="mt-2" />
                   <div className="min-w-0 flex-1">

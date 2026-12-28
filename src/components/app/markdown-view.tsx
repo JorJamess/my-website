@@ -64,7 +64,7 @@ export function MarkdownView({ source, onToggleTask, className }: { source: stri
                         onClick={() => onToggleTask?.(it.line)}
                         className={cn(
                           "mt-[3px] flex size-4 shrink-0 items-center justify-center rounded border transition-colors",
-                          it.checked ? "border-brand bg-brand text-white" : "border-input bg-card",
+                          it.checked ? "border-brand bg-brand text-brand-foreground" : "border-input bg-card",
                         )}
                       >
                         {it.checked && <Check className="size-3" strokeWidth={3} />}

@@ -18,7 +18,7 @@ export function MoneyCard() {
   const state = new Map(budgetRows({ byCategory: data?.byCategory ?? [] }).map((r) => [r.id, r.state]));
 
   return (
-    <div className="group/pupu relative rounded-[14px] border bg-card px-5 py-4">
+    <div className="group/pupu relative tile px-5 py-4">
       {!error && <Pupu pose="money" size={44} className="pointer-events-none absolute -top-7 right-3" />}
       {loading && !data && !error ? (
         <div className="h-24 animate-pulse rounded-lg bg-muted" />

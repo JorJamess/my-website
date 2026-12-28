@@ -8,8 +8,8 @@ import { GoalDot, pct, ProgressBar } from "./goal-bits";
 /** The few active goals on the Today page. */
 export function GoalsToday({ goals }: { goals: GoalBrief[] }) {
   return (
-    <div>
-      <h2 className="mb-3.5 flex items-center text-[13px] font-medium text-muted-foreground">
+    <div className="tile px-5 py-4">
+      <h2 className="mb-3 flex items-center text-[16px] font-medium [&>a]:text-[13px] [&>a]:text-muted-foreground [&>span]:text-[13px] [&>span]:text-muted-foreground">
         Goals
         <Link href="/app/goals" className="ml-auto font-normal hover:text-brand">
           See all
