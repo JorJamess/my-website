@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { api } from "@/lib/client/api";
 import { useData } from "@/lib/client/use-data";
 import { COLOR_CLASSES } from "@/lib/colors";
+import { formatAmount } from "@/lib/habits";
 import { formatDay } from "@/lib/time";
 import type { Analytics } from "@/modules/analytics/repo";
 import { cn } from "@/lib/utils";
@@ -129,6 +130,7 @@ export function InsightsView() {
                       <ProgressBar percent={h.rate} className="mt-2" />
                       <p className="mt-1 text-[12.5px] text-muted-foreground tabular-nums">
                         {h.current_streak} in a row now · best {h.longest_streak}
+                        {h.amount && ` · ${formatAmount(h.amount.total, h.amount.unit)} this ${unit}, ${formatAmount(h.amount.prev, h.amount.unit)} the ${unit} before`}
                       </p>
                     </li>
                   ))}

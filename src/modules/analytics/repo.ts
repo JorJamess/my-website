@@ -41,6 +41,8 @@ export type Analytics = {
       rate: number | null;
       current_streak: number;
       longest_streak: number;
+      /** for habits that record a number: its unit and the totals of this period and the one before */
+      amount: { unit: string; total: number; prev: number } | null;
     }[];
   };
   goals: {
@@ -78,7 +80,7 @@ export async function getAnalytics(opts: { range?: AnalyticsRange; offset?: numb
     db.prepare("SELECT done FROM todos WHERE parent_id IS NULL AND due_date >= ?1 AND due_date <= ?2").bind(p.prevStart, p.prevEnd).all<{ done: number }>(),
     db.prepare("SELECT COUNT(*) AS n FROM todos WHERE parent_id IS NULL AND done = 0").first<{ n: number }>(),
     db.prepare("SELECT COUNT(*) AS n FROM todos WHERE parent_id IS NULL AND done = 0 AND due_date < ?1").bind(today).first<{ n: number }>(),
-    db.prepare("SELECT habit_id, day FROM habit_checkins WHERE day >= ?1 AND day <= ?2").bind(p.prevStart, p.end).all<{ habit_id: string; day: string }>(),
+    db.prepare("SELECT habit_id, day, amount FROM habit_checkins WHERE day >= ?1 AND day <= ?2").bind(p.prevStart, p.end).all<{ habit_id: string; day: string; amount: number | null }>(),
     db.prepare("SELECT done_at FROM milestones WHERE done_at >= ?1 AND done_at < ?2").bind(fromISO, endISO).all<{ done_at: string }>(),
     db.prepare("SELECT COUNT(*) AS n FROM goals WHERE completed_at >= ?1 AND completed_at < ?2").bind(startISO, endISO).first<{ n: number }>(),
     getHabitsOverview(),
@@ -121,6 +123,8 @@ export async function getAnalytics(opts: { range?: AnalyticsRange; offset?: numb
     } else if (inPrev(r.day)) prevCheckins++;
   }
 
+  const amountOf = (id: string, when: (day: string) => boolean) => checkinRows.results.reduce((n, r) => (r.habit_id === id && when(r.day) ? n + (r.amount ?? 0) : n), 0);
+
   let doneSum = 0;
   let schedSum = 0;
   let prevDoneSum = 0;
@@ -142,6 +146,7 @@ export async function getAnalytics(opts: { range?: AnalyticsRange; offset?: numb
       rate: rate(cur.done, cur.scheduled),
       current_streak: h.stats.current_streak,
       longest_streak: h.stats.longest_streak,
+      amount: h.unit ? { unit: h.unit, total: amountOf(h.id, inPeriod), prev: amountOf(h.id, inPrev) } : null,
     };
   });
 

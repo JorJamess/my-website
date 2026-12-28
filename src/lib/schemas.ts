@@ -1,3 +1,4 @@
+import { MAX_AMOUNT } from "./habits";
 import { z } from "zod";
 import { EVENT_COLORS } from "./types";
 
@@ -139,6 +140,7 @@ const habitBase = {
   weekdays: repeatDays.nullable().optional().describe("ใช้กับ weekdays: 0=อาทิตย์ … 6=เสาร์"),
   interval_days: z.number().int().min(2).max(365).nullable().optional().describe("ใช้กับ interval: ทำทุกกี่วัน"),
   start_date: dateKey.optional().describe("วันที่เริ่มนับ YYYY-MM-DD (ค่าเริ่มต้น = วันนี้)"),
+  unit: z.string().trim().min(1).max(16).nullable().optional().describe("หน่วยของตัวเลขที่จะจดทุกครั้ง: min = นาที หรือคำอื่น เช่น glasses; null = แค่ติ๊ก ไม่จดตัวเลข"),
 };
 
 /** weekdays needs weekdays, interval needs interval_days */
@@ -161,6 +163,7 @@ export const habitUpdateSchema = z.object({
   weekdays: habitBase.weekdays,
   interval_days: habitBase.interval_days,
   start_date: habitBase.start_date,
+  unit: habitBase.unit,
   archived: z.boolean().optional().describe("true = เก็บเข้าคลัง (ไม่แสดงแต่ไม่ลบประวัติ), false = นำกลับมา"),
 });
 
@@ -168,7 +171,9 @@ export const checkinSchema = z.object({
   day: dateKey.optional().describe("วันที่ YYYY-MM-DD (ค่าเริ่มต้น = วันนี้; ย้อนหลังได้ แต่ล่วงหน้าไม่ได้)"),
   done: z.boolean().optional().describe("ค่าเริ่มต้น true; false = ยกเลิกการเช็กอินวันนั้น"),
   note: z.string().max(500).nullable().optional(),
-});
+  amount: z.number().int().min(0).max(MAX_AMOUNT).optional().describe("ตั้งยอดของวันนั้นเป็นเลขนี้ (เฉพาะนิสัยที่มีหน่วย เช่น นาที); 0 = ล้างวันนั้น"),
+  add: z.number().int().min(1).max(MAX_AMOUNT).optional().describe("บวกเพิ่มจากยอดเดิมของวันนั้น เช่น เรียนเพิ่มอีก 30 นาที"),
+}).refine((c) => c.amount === undefined || c.add === undefined, "Send amount or add, not both");
 
 export type EventCreateInput = z.infer<typeof eventCreateSchema>;
 export type EventUpdateInput = z.infer<typeof eventUpdateSchema>;

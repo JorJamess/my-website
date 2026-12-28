@@ -84,13 +84,15 @@ function fmtHabit(h: HabitOverview) {
     longest_streak: s.longest_streak,
     last_30_days: { done: s.last30.done, scheduled: s.last30.scheduled, rate: s.last30.rate === null ? null : Math.round(s.last30.rate * 100) / 100 },
     total_checkins: s.total_checkins,
+    // only for habits that record a number, e.g. minutes
+    ...(h.amounts ? { amounts: h.amounts } : {}),
     // oldest to newest, this week's Monday..Sunday: done | missed | due | upcoming | off
-    this_week: h.history.slice(-7).map((d) => ({ day: d.day, state: d.state })),
+    this_week: h.history.slice(-7).map((d) => ({ day: d.day, state: d.state, ...(d.amount ? { amount: d.amount } : {}) })),
     ...(h.archived_at ? { archived: true } : {}),
     ...(h.description ? { description: h.description } : {}),
   };
 }
-const fmtHabitToday = (h: HabitToday) => ({ id: h.id, title: h.title, done: h.done, current_streak: h.current_streak });
+const fmtHabitToday = (h: HabitToday) => ({ id: h.id, title: h.title, done: h.done, current_streak: h.current_streak, ...(h.amounts ? { amounts: h.amounts } : {}) });
 
 function fmtGoal(g: GoalOverview) {
   const p = g.progress;
@@ -524,7 +526,7 @@ tools.push(
           check_ins: a.habits.checkins,
           check_ins_previous_period: a.habits.prevCheckins,
           overall: { done: a.habits.done, scheduled: a.habits.scheduled, rate: r(a.habits.rate), previous_rate: r(a.habits.prevRate) },
-          each: a.habits.list.map((h) => ({ title: h.title, done: h.done, scheduled: h.scheduled, rate: r(h.rate), current_streak: h.current_streak, longest_streak: h.longest_streak })),
+          each: a.habits.list.map((h) => ({ title: h.title, done: h.done, scheduled: h.scheduled, rate: r(h.rate), current_streak: h.current_streak, longest_streak: h.longest_streak, ...(h.amount ? { amount: h.amount } : {}) })),
         },
         goals: {
           active: a.goals.active,
@@ -681,9 +683,9 @@ tools.push(
   define({
     name: "check_in_habit",
     title: "เช็กอินนิสัย",
-    description: "ทำเครื่องหมายว่าทำนิสัยนี้แล้ว (ค่าเริ่มต้นคือวันนี้; ใส่ day เพื่อย้อนหลัง; done=false เพื่อยกเลิก). เช็กอินล่วงหน้าไม่ได้",
-    schema: checkinSchema.extend({ id }),
-    annotations: { idempotentHint: true },
+    description: "ทำเครื่องหมายว่าทำนิสัยนี้แล้ว (ค่าเริ่มต้นคือวันนี้; ใส่ day เพื่อย้อนหลัง; done=false เพื่อยกเลิก). นิสัยที่มีหน่วย เช่น นาที ใส่ add เพื่อบวกเพิ่ม หรือ amount เพื่อตั้งยอดของวันนั้น. เช็กอินล่วงหน้าไม่ได้",
+    schema: checkinSchema.safeExtend({ id }),
+    annotations: { idempotentHint: false }, // add counts again on every call
     run: async ({ id, ...rest }) => {
       const r = await repo.setCheckin(id, rest);
       const [o] = (await repo.getHabitsOverview({ includeArchived: true })).filter((x) => x.id === id);

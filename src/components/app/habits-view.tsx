@@ -3,15 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Pencil, Plus } from "lucide-react";
 import { toast } from "sonner";
-import { api, notifyChanged } from "@/lib/client/api";
+import { api } from "@/lib/client/api";
 import { useData } from "@/lib/client/use-data";
 import { COLOR_CLASSES } from "@/lib/colors";
-import { scheduleLabel } from "@/lib/habits";
+import { formatAmount, scheduleLabel } from "@/lib/habits";
 import { formatDay, localDateKey } from "@/lib/time";
 import type { HabitDayState, HabitOverview } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { AmountRow, recordCheckin } from "./habit-amount";
 import { HabitDialog } from "./habit-dialog";
 import { Pupu } from "./pupu";
 
@@ -125,14 +126,20 @@ function HabitCard({ habit: h, onEdit }: { habit: HabitOverview; onEdit: () => v
   const s = h.stats;
   const week = h.history.slice(-7);
 
-  async function tick(day: string, done: boolean) {
-    try {
-      await api.checkin(h.id, { day, done });
-      notifyChanged();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't save the check-in");
-    }
+  const today = localDateKey();
+  // for habits with a number: the day being edited, picked from the 12-week grid
+  const [picked, setPicked] = useState<string | null>(null);
+  const day = picked ?? today;
+  const amountOn = (d: string) => h.history.find((x) => x.day === d)?.amount ?? 0;
+
+  async function tick(d: string, done: boolean) {
+    const lost = done ? 0 : amountOn(d);
+    await recordCheckin(h.id, { day: d, done });
+    // unticking also clears the number, so offer it back
+    if (lost && h.unit) toast(`Cleared ${formatAmount(lost, h.unit)}`, { action: { label: "Undo", onClick: () => recordCheckin(h.id, { day: d, amount: lost }) } });
   }
+  const dayTitle = (d: HabitOverview["history"][number]) =>
+    `${formatDay(d.day, { weekday: "short", day: "numeric", month: "short" })}: ${h.unit && d.amount ? formatAmount(d.amount, h.unit) : STATE_LABEL[d.state]}`;
 
   return (
     <li className="tile px-5 py-4">
@@ -161,11 +168,34 @@ function HabitCard({ habit: h, onEdit }: { habit: HabitOverview; onEdit: () => v
         </Button>
       </div>
 
+      {h.amounts && (
+        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 rounded-xl border px-3.5 py-2">
+          <span className="text-[13px] text-muted-foreground">
+            {day === today ? (
+              "Today"
+            ) : (
+              <>
+                {formatDay(day, { weekday: "short", day: "numeric", month: "short" })} ·{" "}
+                <button type="button" className="underline underline-offset-2 hover:text-foreground" onClick={() => setPicked(null)}>
+                  back to today
+                </button>
+              </>
+            )}
+          </span>
+          <div className="min-w-[190px] flex-1">
+            <AmountRow key={day} habitId={h.id} title={h.title} unit={h.amounts.unit} day={day} value={amountOn(day)} />
+          </div>
+          <p className="w-full text-[13px] text-muted-foreground tabular-nums">
+            <span className="font-medium text-foreground">{formatAmount(h.amounts.week, h.amounts.unit)}</span> this week · {formatAmount(h.amounts.last_week, h.amounts.unit)} last week
+          </p>
+        </div>
+      )}
+
       <div className="mt-3 flex items-end gap-1.5">
         {week.map((d, i) => (
           <div key={d.day} className="flex flex-col items-center gap-1 text-[11px] text-muted-foreground">
             {LETTERS[i]}
-            <span className={cn("block size-[22px] rounded-[6px]", STATE_CLASS[d.state])} title={`${formatDay(d.day, { weekday: "short", day: "numeric", month: "short" })}: ${STATE_LABEL[d.state]}`} />
+            <span className={cn("block size-[22px] rounded-[6px]", STATE_CLASS[d.state])} title={dayTitle(d)} />
           </div>
         ))}
         <div className="ml-3 flex flex-1 items-center gap-2 pb-1.5">
@@ -190,22 +220,21 @@ function HabitCard({ habit: h, onEdit }: { habit: HabitOverview; onEdit: () => v
             style={{ gridAutoFlow: "column", gridTemplateColumns: "repeat(12, minmax(0, 1fr))", gridTemplateRows: "repeat(7, auto)" }}
           >
             {h.history.map((d) => {
-              const today = localDateKey();
               const clickable = d.day <= today && d.day >= h.start_date;
               return (
                 <button
                   key={d.day}
                   type="button"
                   disabled={!clickable}
-                  onClick={() => tick(d.day, d.state !== "done")}
-                  title={`${formatDay(d.day, { weekday: "short", day: "numeric", month: "short" })}: ${STATE_LABEL[d.state]}${clickable ? " (click to change)" : ""}`}
-                  aria-label={`${formatDay(d.day)}: ${STATE_LABEL[d.state]}`}
-                  className={cn("aspect-square w-full rounded-[4px]", STATE_CLASS[d.state], clickable && "cursor-pointer hover:ring-2 hover:ring-foreground/30")}
+                  onClick={() => (h.unit ? setPicked(d.day) : tick(d.day, d.state !== "done"))}
+                  title={`${dayTitle(d)}${clickable ? " (click to change)" : ""}`}
+                  aria-label={dayTitle(d)}
+                  className={cn("aspect-square w-full rounded-[4px]", STATE_CLASS[d.state], clickable && "cursor-pointer hover:ring-2 hover:ring-foreground/30", h.unit && d.day === picked && "ring-2 ring-brand")}
                 />
               );
             })}
           </div>
-          <p className="mt-2 text-[12px] text-muted-foreground">Oldest week on the left. Click a past day to fix it.</p>
+          <p className="mt-2 text-[12px] text-muted-foreground">Oldest week on the left. {h.unit ? "Click a past day, then change its number above." : "Click a past day to fix it."}</p>
         </div>
       )}
     </li>
